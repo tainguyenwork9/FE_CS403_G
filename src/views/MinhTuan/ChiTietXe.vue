@@ -25,8 +25,8 @@
 
     <div class="row g-4 align-items-start">
       <div class="col-12 col-lg-7">
-        <div class="card border shadow-sm rounded-4 overflow-hidden mb-4">
-          <img :src="xe.hinhAnh" :alt="xe.tenXe" class="img-fluid w-100" style="max-height: 440px; object-fit: cover;" />
+        <div class="card border shadow-sm rounded-4 overflow-hidden mb-4 bg-light p-3">
+          <img :src="xe.hinhAnh" :alt="xe.tenXe" class="img-fluid w-100" style="height: 360px; object-fit: contain;" />
         </div>
 
         <div class="card border shadow-sm rounded-4">

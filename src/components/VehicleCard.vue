@@ -1,7 +1,7 @@
 <template>
   <article class="vehicle-card card h-100 border-0 shadow-sm overflow-hidden">
-    <div class="vehicle-image-wrap position-relative">
-      <img :src="xe.hinhAnh" :alt="xe.tenXe" class="vehicle-image w-100" />
+    <div class="vehicle-image-wrap position-relative" :style="{ height: imageHeight }">
+      <img :src="xe.hinhAnh" :alt="xe.tenXe" class="vehicle-image" />
       <span class="availability-badge position-absolute top-0 end-0 m-3 badge rounded-pill bg-success-subtle text-success-emphasis">
         <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
         {{ xe.tinhTrang }}
@@ -49,6 +49,10 @@ defineProps({
   xe: {
     type: Object,
     required: true
+  },
+  imageHeight: {
+    type: String,
+    default: '220px'
   }
 })
 
@@ -71,13 +75,21 @@ function dinhDangTien(giaThue) {
 }
 
 .vehicle-image-wrap {
-  aspect-ratio: 16 / 10;
-  background-color: var(--primary-light);
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem;
+  background-color: #f8fafc;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .vehicle-image {
+  width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  display: block;
 }
 
 .availability-badge {

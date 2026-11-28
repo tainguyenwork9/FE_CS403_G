@@ -44,7 +44,7 @@
                 src="https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=1200&q=85"
                 alt="MotoRent motorcycle rental"
                 class="img-fluid rounded-4 shadow w-100"
-                style="max-height: 440px; object-fit: cover;"
+                style="height: 380px; object-fit: cover;"
               />
               <div class="position-absolute bottom-0 start-0 m-3 bg-white rounded-3 shadow px-3 py-2">
                 <span class="small text-secondary d-block">Giá từ</span>
@@ -79,7 +79,7 @@
 
       <div v-else-if="listXe.length" class="row g-4">
         <div v-for="(value, index) in listXe" :key="index" class="col-12 col-md-6 col-lg-4">
-          <VehicleCard :xe="value" @chon-xe="goToDetail" />
+          <VehicleCard :xe="value" image-height="220px" @chon-xe="goToDetail" />
         </div>
       </div>
 

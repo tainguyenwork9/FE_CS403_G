@@ -70,7 +70,7 @@
 
         <div v-else-if="xeDaLoc.length" class="row g-4">
           <div v-for="(value, index) in xeDaLoc" :key="index" class="col-12 col-md-6">
-            <VehicleCard :xe="value" v-on:chon-xe="chonXe" />
+            <VehicleCard :xe="value" image-height="240px" v-on:chon-xe="chonXe" />
           </div>
         </div>
 
