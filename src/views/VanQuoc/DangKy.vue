@@ -113,7 +113,8 @@ export default {
             matKhau: this.them_tai_khoan.matKhau,
             hoTen: this.them_tai_khoan.hoTen,
             soDienThoai: this.them_tai_khoan.soDienThoai,
-            email: this.them_tai_khoan.email
+            email: this.them_tai_khoan.email,
+            diaChi: this.them_tai_khoan.diaChi
           },
           { headers: { Accept: 'application/json' } }
         )

@@ -54,7 +54,7 @@
 
 <script setup>
 import { computed, ref, onMounted } from 'vue'
-import api from '@/services/api'
+import axios from 'axios'
 
 const normalizeRole = (role) => String(role || '').trim().toLowerCase()
 
@@ -92,20 +92,29 @@ const isCustomer = computed(() => ['khach_hang', 'customer'].includes(normalizeR
 const isStaffOrAdmin = computed(() => ['nhan_vien', 'admin'].includes(normalizeRole(authUser.value?.vaiTro)))
 const isAdmin = computed(() => normalizeRole(authUser.value?.vaiTro) === 'admin')
 
-async function dangXuat() {
-  try {
-    await api.post('/logout')
-  } catch {
-    // Bỏ qua lỗi mạng khi đăng xuất để luôn dọn sạch token local
-  } finally {
-    localStorage.removeItem('auth_token')
-    localStorage.removeItem('auth_user')
-    localStorage.removeItem('remember_login')
-    authToken.value = null
-    authUser.value = null
-    window.dispatchEvent(new Event('auth:updated'))
-    window.location.assign('/')
-  }
+function dangXuat() {
+  const token = localStorage.getItem('auth_token')
+  axios
+    .post(
+      'http://127.0.0.1:8000/api/logout',
+      {},
+      {
+        headers: {
+          Authorization: token ? `Bearer ${token}` : '',
+          Accept: 'application/json'
+        }
+      }
+    )
+    .catch(() => {})
+    .finally(() => {
+      localStorage.removeItem('auth_token')
+      localStorage.removeItem('auth_user')
+      localStorage.removeItem('remember_login')
+      authToken.value = null
+      authUser.value = null
+      window.dispatchEvent(new Event('auth:updated'))
+      window.location.assign('/')
+    })
 }
 </script>
 
