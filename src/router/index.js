@@ -1,19 +1,32 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import HomeView from '@/views/HomeView.vue'
-import DangNhap from '@/views/auth/DangNhap.vue'
-import DangKy from '@/views/auth/DangKy.vue'
-import DoiMatKhau from '@/views/auth/DoiMatKhau.vue'
-import HoSoCaNhan from '@/views/profile/HoSoCaNhan.vue'
-import TimKiemXe from '@/views/vehicle/TimKiemXe.vue'
-import ChiTietXe from '@/views/vehicle/ChiTietXe.vue'
-import ThanhToanBooking from '@/views/booking/ThanhToanBooking.vue'
-import QuanLyDonDatXe from '@/views/booking/QuanLyDonDatXe.vue'
-import KiemTraHoSo from '@/views/admin/KiemTraHoSo.vue'
-import ThongKe from '@/views/admin/ThongKe.vue'
+
+import HomeView from '@/views/VanTai/HomeView.vue'
+import NotFoundView from '@/views/VanTai/NotFoundView.vue'
+import DangNhap from '@/views/VanQuoc/DangNhap.vue'
+import DangKy from '@/views/VanQuoc/DangKy.vue'
+import KiemTraHoSo from '@/views/SyTrong/KiemTraHoSo.vue'
+import HoSoCaNhan from '@/views/CongLam/HoSoCaNhan.vue'
+import TimKiemXe from '@/views/MinhTai/TimKiemXe.vue'
+import QuanLyDonNhanVien from '@/views/MinhTai/QuanLyDonNhanVien.vue'
+import DoiMatKhau from '@/views/MinhTuan/DoiMatKhau.vue'
+import ChiTietXe from '@/views/MinhTuan/ChiTietXe.vue'
+import ThanhToanBooking from '@/views/MinhTuan/ThanhToanBooking.vue'
+import QuanLyDonDatXe from '@/views/MinhTuan/QuanLyDonDatXe.vue'
+import ThongKe from '@/views/MinhTuan/ThongKe.vue'
+
+function getValidToken() {
+  const token = localStorage.getItem('auth_token')
+  if (!token || token === 'undefined' || token === 'null') {
+    return null
+  }
+  return token
+}
 
 function getAuthUser() {
   try {
-    return JSON.parse(localStorage.getItem('auth_user') || 'null')
+    const raw = localStorage.getItem('auth_user')
+    if (!raw || raw === 'undefined' || raw === 'null') return null
+    return JSON.parse(raw)
   } catch {
     return null
   }
@@ -75,6 +88,16 @@ const routes = [
     meta: { layout: 'default', requiresAuth: true, roles: ['khach_hang'] }
   },
   {
+    path: '/lich-su-thue-xe',
+    redirect: { path: '/don-dat-xe', query: { tab: 'history' } }
+  },
+  {
+    path: '/quan-ly-don-hang',
+    name: 'QuanLyDonNhanVien',
+    component: QuanLyDonNhanVien,
+    meta: { layout: 'default', requiresAuth: true, roles: ['nhan_vien', 'admin'] }
+  },
+  {
     path: '/kiem-tra-ho-so',
     name: 'KiemTraHoSo',
     component: KiemTraHoSo,
@@ -89,7 +112,7 @@ const routes = [
   {
     path: '/:pathMatch(.*)*',
     name: 'NotFound',
-    component: () => import('@/views/NotFoundView.vue'),
+    component: NotFoundView,
     meta: { layout: 'default' }
   }
 ]
@@ -100,24 +123,30 @@ const router = createRouter({
 })
 
 router.beforeEach((to, from, next) => {
-  const token = localStorage.getItem('auth_token')
+  const token = getValidToken()
   const user = getAuthUser()
+  const isAuthenticated = Boolean(token && user)
   const normalizedRole = String(user?.vaiTro || '').trim().toLowerCase()
 
-  if ((to.path === '/dang-nhap' || to.path === '/dang-ky') && token) {
+  if (!isAuthenticated && (localStorage.getItem('auth_token') || localStorage.getItem('auth_user'))) {
+    localStorage.removeItem('auth_token')
+    localStorage.removeItem('auth_user')
+  }
+
+  if ((to.path === '/dang-nhap' || to.path === '/dang-ky') && isAuthenticated) {
     return next('/')
   }
 
-  if (to.path === '/ho-so-ca-nhan' && token && ['nhan_vien', 'admin'].includes(normalizedRole)) {
+  if (to.path === '/ho-so-ca-nhan' && isAuthenticated && ['nhan_vien', 'admin'].includes(normalizedRole)) {
     return next('/kiem-tra-ho-so')
   }
 
-  if (to.meta.requiresAuth && !token) {
+  if (to.meta.requiresAuth && !isAuthenticated) {
     return next('/dang-nhap')
   }
 
-  if (to.meta.roles && (!user || !to.meta.roles.includes(normalizedRole))) {
-    if (user && ['nhan_vien', 'admin'].includes(normalizedRole)) {
+  if (to.meta.roles && (!isAuthenticated || !to.meta.roles.includes(normalizedRole))) {
+    if (isAuthenticated && ['nhan_vien', 'admin'].includes(normalizedRole)) {
       return next('/kiem-tra-ho-so')
     }
 
@@ -126,6 +155,5 @@ router.beforeEach((to, from, next) => {
 
   next()
 })
-
 
 export default router

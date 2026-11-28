@@ -18,11 +18,13 @@
 
         <template v-if="isLoggedIn && isCustomer">
           <router-link to="/don-dat-xe" class="nav-item">Đơn đặt xe</router-link>
+          <router-link :to="{ path: '/don-dat-xe', query: { tab: 'history' } }" class="nav-item">Lịch sử thuê</router-link>
           <router-link to="/ho-so-ca-nhan" class="nav-item">Hồ sơ</router-link>
           <router-link to="/doi-mat-khau" class="nav-item">Đổi mật khẩu</router-link>
         </template>
 
         <template v-if="isLoggedIn && isStaffOrAdmin">
+          <router-link to="/quan-ly-don-hang" class="nav-item">Quản lý đơn</router-link>
           <router-link to="/kiem-tra-ho-so" class="nav-item">Duyệt hồ sơ</router-link>
         </template>
 
@@ -56,18 +58,27 @@ import api from '@/services/api'
 
 const normalizeRole = (role) => String(role || '').trim().toLowerCase()
 
+const loadAuthToken = () => {
+  const token = localStorage.getItem('auth_token')
+  if (!token || token === 'undefined' || token === 'null') return null
+  return token
+}
+
 const loadAuthUser = () => {
   try {
     const rawUser = localStorage.getItem('auth_user')
-    return rawUser ? JSON.parse(rawUser) : null
+    if (!rawUser || rawUser === 'undefined' || rawUser === 'null') return null
+    return JSON.parse(rawUser)
   } catch (error) {
     return null
   }
 }
 
+const authToken = ref(loadAuthToken())
 const authUser = ref(loadAuthUser())
 
 const syncAuthState = () => {
+  authToken.value = loadAuthToken()
   authUser.value = loadAuthUser()
 }
 
@@ -76,7 +87,7 @@ onMounted(() => {
   window.addEventListener('auth:updated', syncAuthState)
 })
 
-const isLoggedIn = computed(() => Boolean(localStorage.getItem('auth_token')))
+const isLoggedIn = computed(() => Boolean(authToken.value && authUser.value))
 const isCustomer = computed(() => ['khach_hang', 'customer'].includes(normalizeRole(authUser.value?.vaiTro)))
 const isStaffOrAdmin = computed(() => ['nhan_vien', 'admin'].includes(normalizeRole(authUser.value?.vaiTro)))
 const isAdmin = computed(() => normalizeRole(authUser.value?.vaiTro) === 'admin')
@@ -89,6 +100,8 @@ async function dangXuat() {
   } finally {
     localStorage.removeItem('auth_token')
     localStorage.removeItem('auth_user')
+    localStorage.removeItem('remember_login')
+    authToken.value = null
     authUser.value = null
     window.dispatchEvent(new Event('auth:updated'))
     window.location.assign('/')

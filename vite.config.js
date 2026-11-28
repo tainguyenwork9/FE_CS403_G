@@ -5,6 +5,9 @@ import path from 'path'
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [vue()],
+  define: {
+    __APP_BOOT_ID__: JSON.stringify(String(Date.now())),
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
