@@ -140,7 +140,7 @@
               </button>
             </form>
 
-            <div v-if="kycRequiredError" class="alert alert-warning mt-3 mb-0 small rounded-3" role="alert">
+            <div v-if="chuaDuyetHoSoError" class="alert alert-warning mt-3 mb-0 small rounded-3" role="alert">
               <div class="fw-bold mb-1"><i class="bi bi-shield-exclamation me-1"></i>Yêu cầu xác thực CCCD / GPLX</div>
               <p class="mb-2">{{ toastMessage }}</p>
               <router-link to="/ho-so-ca-nhan" class="btn btn-sm btn-warning fw-semibold">
@@ -193,7 +193,7 @@ export default {
       isSubmitting: false,
       vehicleError: '',
       toastMessage: '',
-      kycRequiredError: false,
+      chuaDuyetHoSoError: false,
       rebookNotice: '',
       rebookSourceId: null
     }
@@ -275,7 +275,7 @@ export default {
     },
     themBooking() {
       this.toastMessage = ''
-      this.kycRequiredError = false
+      this.chuaDuyetHoSoError = false
 
       if (!localStorage.getItem('auth_token')) {
         this.$router.push('/dang-nhap')
@@ -322,8 +322,8 @@ export default {
           }
         })
         .catch((error) => {
-          if (error.response?.status === 403 && error.response?.data?.data?.kyc_required) {
-            this.kycRequiredError = true
+          if (error.response?.status === 403 && error.response?.data?.data?.verification_required) {
+            this.chuaDuyetHoSoError = true
           }
           this.toastMessage =
             error.response?.data?.message || 'Không thể khởi tạo đơn đặt xe.'
