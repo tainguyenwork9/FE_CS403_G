@@ -2,11 +2,9 @@
   <div ref="modalEl" class="modal fade" :id="modalId" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
       <div class="modal-content">
-        <div class="modal-header bg-primary text-white">
-          <h5 class="modal-title text-white fw-bold">
-            <i class="bi bi-star-fill me-2"></i>Đánh giá dịch vụ — Đơn #{{ bookingInfo?.id }}
-          </h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-header">
+          <h5 class="modal-title">Đánh giá dịch vụ — Đơn #{{ bookingInfo?.id }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
 
         <form v-on:submit.prevent="guiDanhGia()">
@@ -47,7 +45,7 @@
                 >
                   <i
                     class="bi fs-2"
-                    :class="star <= (hoverSao || form_danh_gia.so_sao) ? 'bi-star-fill text-warning' : 'bi-star text-secondary'"
+                    :class="star <= (hoverSao || form_danh_gia.so_sao) ? 'bi-star-fill text-primary' : 'bi-star text-secondary'"
                   ></i>
                 </button>
               </div>
@@ -69,10 +67,9 @@
           </div>
 
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary px-4 shadow-sm" data-bs-dismiss="modal">Hủy</button>
-            <button type="submit" class="btn btn-primary px-4 fw-semibold shadow-sm" :disabled="isSubmitting">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+            <button type="submit" class="btn btn-primary" :disabled="isSubmitting">
               <span v-if="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
-              <i v-else class="bi bi-send me-1"></i>
               Gửi đánh giá
             </button>
           </div>
