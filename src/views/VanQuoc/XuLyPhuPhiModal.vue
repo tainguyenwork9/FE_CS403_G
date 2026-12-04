@@ -4,14 +4,11 @@
       <div class="modal-content">
         <div class="modal-header">
           <div>
-            <h5 class="modal-title fw-bold">
-              <i class="bi bi-receipt-cutoff text-primary me-2"></i>
-              Quản lý &amp; Thanh toán phụ phí — Đơn #{{ bookingInfo?.id }}
-            </h5>
+            <h5 class="modal-title">Phụ phí phát sinh — Đơn #{{ bookingInfo?.id }}</h5>
             <span v-if="bookingInfo" class="small text-secondary">
               {{ bookingInfo.vehicle?.tenXe || 'Xe thuê' }}
-              <span v-if="bookingInfo.vehicle?.bienSo"> ({{ bookingInfo.vehicle.bienSo }})</span>
-              · Trạng thái đơn: <strong>{{ surchargeData.booking_status || bookingInfo.status }}</strong>
+              <span v-if="bookingInfo.vehicle?.bienSo" class="mr-mono"> · {{ bookingInfo.vehicle.bienSo }}</span>
+              · Trạng thái: <span class="mr-mono text-dark">{{ surchargeData.booking_status || bookingInfo.status }}</span>
             </span>
           </div>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -37,21 +34,21 @@
             <!-- 3 Thẻ tổng hợp tiền phụ phí -->
             <div class="row g-3 mb-4">
               <div class="col-4">
-                <div class="card bg-light border rounded-3 p-3 h-100">
-                  <span class="small text-secondary d-block">Tổng phụ phí</span>
-                  <strong class="fs-5 text-dark">{{ dinhDangTien(surchargeData.tong_phu_phi) }}đ</strong>
+                <div class="mr-stat-card p-3">
+                  <span class="mr-stat-label mb-1">Tổng phụ phí</span>
+                  <strong class="fs-5 mr-mono text-dark">{{ dinhDangTien(surchargeData.tong_phu_phi) }}đ</strong>
                 </div>
               </div>
               <div class="col-4">
-                <div class="card bg-success-subtle border border-success-subtle rounded-3 p-3 h-100">
-                  <span class="small text-secondary d-block">Đã thanh toán</span>
-                  <strong class="fs-5 text-success">{{ dinhDangTien(surchargeData.da_thanh_toan) }}đ</strong>
+                <div class="mr-stat-card p-3">
+                  <span class="mr-stat-label mb-1">Đã thanh toán</span>
+                  <strong class="fs-5 mr-mono text-dark">{{ dinhDangTien(surchargeData.da_thanh_toan) }}đ</strong>
                 </div>
               </div>
               <div class="col-4">
-                <div class="card bg-danger-subtle border border-danger-subtle rounded-3 p-3 h-100">
-                  <span class="small text-secondary d-block">Còn chưa thu</span>
-                  <strong class="fs-5 text-danger">{{ dinhDangTien(surchargeData.chua_thanh_toan) }}đ</strong>
+                <div class="mr-stat-card p-3">
+                  <span class="mr-stat-label mb-1">Còn chưa thu</span>
+                  <strong class="fs-5 mr-mono" :class="surchargeData.chua_thanh_toan > 0 ? 'text-primary' : 'text-dark'">{{ dinhDangTien(surchargeData.chua_thanh_toan) }}đ</strong>
                 </div>
               </div>
             </div>
@@ -122,11 +119,11 @@
                         <td class="text-end text-nowrap fw-bold text-primary">
                           {{ dinhDangTien(item.so_tien) }}đ
                         </td>
-                        <td class="text-center text-nowrap">
-                          <span class="badge rounded-pill" :class="layBadgeTrangThaiTT(item.trang_thai_thanh_toan)">
+                        <td class="text-nowrap">
+                          <span class="mr-status" :class="layStatusTTClass(item.trang_thai_thanh_toan)">
                             {{ dinhDangTrangThaiTT(item.trang_thai_thanh_toan) }}
                           </span>
-                          <div v-if="item.phuong_thuc_thanh_toan" class="text-secondary mt-1" style="font-size: 0.75rem;">
+                          <div v-if="item.phuong_thuc_thanh_toan" class="text-secondary mt-1" style="font-size: 12px;">
                             {{ item.phuong_thuc_thanh_toan === 'tien_mat' ? 'Tiền mặt' : 'Chuyển khoản QR' }}
                           </div>
                         </td>
@@ -210,11 +207,10 @@
 
               <!-- Cột phải: Mã VietQR PHUPHI{id} & Xác nhận thanh toán -->
               <div v-if="surchargeData.chua_thanh_toan > 0 && surchargeData.payment_info" class="col-12 col-lg-5">
-                <div class="card border-primary shadow-sm rounded-3 h-100">
-                  <div class="card-header bg-primary text-white py-2">
-                    <h6 class="mb-0 fw-bold">
-                      <i class="bi bi-qr-code-scan me-1"></i>Thanh toán phụ phí ({{ surchargeData.payment_info.description }})
-                    </h6>
+                <div class="card h-100">
+                  <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">Thanh toán VietQR</h6>
+                    <span class="mr-plate">{{ surchargeData.payment_info.description }}</span>
                   </div>
                   <div class="card-body text-center">
                     <div class="border rounded-3 p-2 bg-light d-inline-block mb-3">
@@ -612,10 +608,10 @@ export default {
       }
       return map[st] || st
     },
-    layBadgeTrangThaiTT(st) {
-      if (st === 'da_thanh_toan') return 'bg-success-subtle text-success-emphasis'
-      if (st === 'da_huy') return 'bg-secondary-subtle text-secondary-emphasis'
-      return 'bg-warning-subtle text-warning-emphasis'
+    layStatusTTClass(st) {
+      if (st === 'da_thanh_toan') return 'mr-status--ok'
+      if (st === 'da_huy') return 'mr-status--muted'
+      return 'mr-status--warn'
     },
     dinhDangTien(gia) {
       return new Intl.NumberFormat('vi-VN').format(gia || 0)

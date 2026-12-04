@@ -1,41 +1,39 @@
 <template>
-  <div class="container py-4 py-lg-5">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+  <div class="container py-4 py-lg-5 mr-enter">
+    <div class="mr-page-header">
       <div>
-        <p class="text-primary fw-semibold mb-1">KHU VỰC QUẢN TRỊ</p>
-        <h1 class="h2 fw-bold mb-1">Thống kê báo cáo hệ thống</h1>
-        <p class="text-secondary mb-0">
-          Theo dõi doanh thu tiền thuê và phụ phí, tỷ lệ đơn thuê, tình trạng đội xe, top xe hiệu quả và chất lượng đánh giá.
-        </p>
+        <p class="mr-page-context">Quản trị hệ thống · Năm {{ thongKe?.revenue?.year || boLoc.year }}</p>
+        <h1 class="mr-page-title">Thống kê doanh thu và vận hành</h1>
+        <p class="mr-page-subtitle">Theo dõi tiền thuê xe, phụ phí thực thu, tình trạng đội xe và đánh giá khách hàng</p>
       </div>
-      <button type="button" class="btn btn-outline-primary shadow-sm" :disabled="isLoading" v-on:click="getThongKe()">
+      <button type="button" class="btn btn-outline-secondary" :disabled="isLoading" v-on:click="getThongKe()">
         <span v-if="isLoading" class="spinner-border spinner-border-sm me-2"></span>
-        <i v-else class="bi bi-arrow-clockwise me-2"></i>
-        Cập nhật số liệu
+        <i v-else class="bi bi-arrow-clockwise me-1"></i>
+        Cập nhật
       </button>
     </div>
 
-    <!-- Bộ lọc thời gian (year, from_date, to_date) -->
-    <div class="card border shadow-sm rounded-4 mb-4">
-      <div class="card-body">
+    <!-- Bộ lọc thời gian -->
+    <div class="card mb-4">
+      <div class="card-body py-3">
         <form class="row g-3 align-items-end" v-on:submit.prevent="getThongKe()">
-          <div class="col-12 col-sm-6 col-lg-2">
-            <label class="form-label small fw-bold">Năm biểu đồ</label>
-            <select v-model.number="boLoc.year" class="form-select">
-              <option v-for="nam in cacNam" :key="nam" :value="nam">Năm {{ nam }}</option>
+          <div class="col-12 col-sm-4 col-lg-2">
+            <label class="form-label">Năm biểu đồ</label>
+            <select v-model.number="boLoc.year" class="form-select mr-mono">
+              <option v-for="nam in cacNam" :key="nam" :value="nam">{{ nam }}</option>
             </select>
           </div>
-          <div class="col-12 col-sm-6 col-lg-3">
-            <label class="form-label small fw-bold">Từ ngày (tùy chọn)</label>
-            <input v-model="boLoc.from_date" type="date" class="form-control" />
+          <div class="col-6 col-sm-4 col-lg-3">
+            <label class="form-label">Từ ngày</label>
+            <input v-model="boLoc.from_date" type="date" class="form-control mr-mono" />
           </div>
-          <div class="col-12 col-sm-6 col-lg-3">
-            <label class="form-label small fw-bold">Đến ngày (tùy chọn)</label>
-            <input v-model="boLoc.to_date" type="date" class="form-control" />
+          <div class="col-6 col-sm-4 col-lg-3">
+            <label class="form-label">Đến ngày</label>
+            <input v-model="boLoc.to_date" type="date" class="form-control mr-mono" />
           </div>
-          <div class="col-12 col-sm-6 col-lg-4 d-flex gap-2">
-            <button type="submit" class="btn btn-primary fw-semibold flex-grow-1 shadow-sm" :disabled="isLoading">
-              <i class="bi bi-funnel me-1"></i>Lọc báo cáo
+          <div class="col-12 col-lg-4 d-flex gap-2">
+            <button type="submit" class="btn btn-ink flex-grow-1" :disabled="isLoading">
+              Áp dụng lọc
             </button>
             <button type="button" class="btn btn-outline-secondary" :disabled="isLoading" v-on:click="datLaiBoLoc()">
               Đặt lại
@@ -45,188 +43,199 @@
       </div>
     </div>
 
-    <div v-if="isLoading" class="card border shadow-sm rounded-4 text-center p-5">
-      <span class="spinner-border text-primary mx-auto mb-3"></span>
-      <p class="text-secondary mb-0">Đang tổng hợp báo cáo thống kê...</p>
+    <div v-if="isLoading" class="card text-center p-5">
+      <span class="spinner-border spinner-border-sm text-secondary mx-auto mb-2"></span>
+      <p class="text-secondary small mb-0">Đang tổng hợp báo cáo</p>
     </div>
 
-    <div v-else-if="toastMessage" class="alert alert-danger rounded-4" role="alert">
-      <i class="bi bi-exclamation-triangle me-2"></i>{{ toastMessage }}
+    <div v-else-if="toastMessage" class="alert alert-danger" role="alert">
+      {{ toastMessage }}
     </div>
 
     <template v-else-if="thongKe">
-      <!-- 4 Thẻ KPI Doanh thu & Vận hành -->
+      <!-- 4 Stat Cards thuần số liệu (label, figure, comparison meta) -->
       <section class="row g-3 mb-4">
-        <div class="col-12 col-md-6 col-xl-3">
-          <div class="card border-top border-0 border-4 border-primary shadow-sm rounded-4 p-4 h-100">
-            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-              <span class="small text-secondary fw-semibold">TỔNG DOANH THU THỰC THU</span>
-              <span class="badge bg-primary-subtle text-primary p-2 rounded-3"><i class="bi bi-cash-stack fs-5"></i></span>
-            </div>
-            <strong class="fs-3 fw-bold text-primary d-block mb-2">
-              {{ dinhDangTien(thongKe.revenue?.total_revenue) }}đ
-            </strong>
-            <div class="small text-secondary border-top pt-2">
-              <div class="d-flex justify-content-between">
-                <span>Tiền thuê xe:</span>
-                <strong class="text-dark">{{ dinhDangTien(thongKe.revenue?.booking_revenue) }}đ</strong>
-              </div>
-              <div class="d-flex justify-content-between">
-                <span>Phụ phí thực thu:</span>
-                <strong class="text-success">{{ dinhDangTien(thongKe.revenue?.surcharge_revenue) }}đ</strong>
-              </div>
-              <div class="d-flex justify-content-between">
-                <span>Phụ phí chưa thu:</span>
-                <strong class="text-danger">{{ dinhDangTien(thongKe.revenue?.unpaid_surcharges) }}đ</strong>
-              </div>
-            </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="mr-stat-card">
+            <span class="mr-stat-label">Tổng doanh thu thực thu</span>
+            <strong class="mr-stat-value text-primary">{{ dinhDangTien(thongKe.revenue?.total_revenue) }}đ</strong>
+            <span class="mr-stat-meta">
+              Thuê xe {{ dinhDangTien(thongKe.revenue?.booking_revenue) }}đ · Phụ phí {{ dinhDangTien(thongKe.revenue?.surcharge_revenue) }}đ
+            </span>
           </div>
         </div>
 
-        <div class="col-12 col-md-6 col-xl-3">
-          <div class="card border-top border-0 border-4 border-success shadow-sm rounded-4 p-4 h-100">
-            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-              <span class="small text-secondary fw-semibold">TỔNG ĐƠN ĐẶT XE</span>
-              <span class="badge bg-success-subtle text-success p-2 rounded-3"><i class="bi bi-receipt fs-5"></i></span>
-            </div>
-            <strong class="fs-2 fw-bold text-dark d-block mb-2">
-              {{ thongKe.bookings?.total ?? 0 }} đơn
-            </strong>
-            <div class="small text-secondary border-top pt-2">
-              <div class="d-flex justify-content-between">
-                <span>Hoàn thành:</span>
-                <strong class="text-success">{{ thongKe.bookings?.COMPLETED ?? 0 }} ({{ thongKe.bookings?.completion_rate ?? 0 }}%)</strong>
-              </div>
-              <div class="d-flex justify-content-between">
-                <span>Đang thuê:</span>
-                <strong class="text-info">{{ thongKe.bookings?.IN_PROGRESS ?? 0 }}</strong>
-              </div>
-              <div class="d-flex justify-content-between">
-                <span>Tỷ lệ hủy đơn:</span>
-                <strong class="text-danger">{{ thongKe.bookings?.cancellation_rate ?? 0 }}%</strong>
-              </div>
-            </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="mr-stat-card">
+            <span class="mr-stat-label">Đơn đặt xe</span>
+            <strong class="mr-stat-value">{{ thongKe.bookings?.total ?? 0 }}</strong>
+            <span class="mr-stat-meta">
+              Hoàn thành {{ thongKe.bookings?.completion_rate ?? 0 }}% · Hủy {{ thongKe.bookings?.cancellation_rate ?? 0 }}%
+            </span>
           </div>
         </div>
 
-        <div class="col-12 col-md-6 col-xl-3">
-          <div class="card border-top border-0 border-4 border-info shadow-sm rounded-4 p-4 h-100">
-            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-              <span class="small text-secondary fw-semibold">TÌNH TRẠNG ĐỘI XE</span>
-              <span class="badge bg-info-subtle text-info-emphasis p-2 rounded-3"><i class="bi bi-bicycle fs-5"></i></span>
-            </div>
-            <strong class="fs-2 fw-bold text-dark d-block mb-2">
-              {{ thongKe.vehicles?.total ?? 0 }} xe
-            </strong>
-            <div class="small text-secondary border-top pt-2">
-              <div class="d-flex justify-content-between">
-                <span>Sẵn sàng:</span>
-                <strong class="text-success">{{ thongKe.vehicles?.available ?? 0 }} xe</strong>
-              </div>
-              <div class="d-flex justify-content-between">
-                <span>Đang thuê:</span>
-                <strong class="text-info">{{ thongKe.vehicles?.rented ?? 0 }} xe</strong>
-              </div>
-              <div class="d-flex justify-content-between">
-                <span>Bảo trì:</span>
-                <strong class="text-warning">{{ thongKe.vehicles?.maintenance ?? 0 }} xe</strong>
-              </div>
-            </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="mr-stat-card">
+            <span class="mr-stat-label">Đội xe sẵn sàng</span>
+            <strong class="mr-stat-value">{{ thongKe.vehicles?.available ?? 0 }} / {{ thongKe.vehicles?.total ?? 0 }}</strong>
+            <span class="mr-stat-meta">
+              Đang thuê {{ thongKe.vehicles?.rented ?? 0 }} · Bảo trì {{ thongKe.vehicles?.maintenance ?? 0 }}
+            </span>
           </div>
         </div>
 
-        <div class="col-12 col-md-6 col-xl-3">
-          <div class="card border-top border-0 border-4 border-warning shadow-sm rounded-4 p-4 h-100">
-            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-              <span class="small text-secondary fw-semibold">CHẤT LƯỢNG DỊCH VỤ</span>
-              <span class="badge bg-warning-subtle text-warning-emphasis p-2 rounded-3"><i class="bi bi-star-fill fs-5"></i></span>
-            </div>
-            <strong class="fs-2 fw-bold text-warning d-block mb-2">
-              {{ Number(thongKe.reviews?.average_rating || 0).toFixed(1) }} / 5.0
-            </strong>
-            <div class="small text-secondary border-top pt-2">
-              <div class="d-flex justify-content-between">
-                <span>Tổng đánh giá:</span>
-                <strong class="text-dark">{{ thongKe.reviews?.total ?? 0 }}</strong>
-              </div>
-              <div class="d-flex justify-content-between">
-                <span>Đã phản hồi:</span>
-                <strong class="text-success">{{ thongKe.reviews?.replied ?? 0 }} ({{ thongKe.reviews?.reply_rate ?? 0 }}%)</strong>
-              </div>
-              <div class="d-flex justify-content-between">
-                <span>Chưa phản hồi:</span>
-                <strong class="text-danger">{{ thongKe.reviews?.unreplied ?? 0 }}</strong>
-              </div>
-            </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="mr-stat-card">
+            <span class="mr-stat-label">Đánh giá dịch vụ</span>
+            <strong class="mr-stat-value">{{ Number(thongKe.reviews?.average_rating || 0).toFixed(1) }} / 5</strong>
+            <span class="mr-stat-meta">
+              {{ thongKe.reviews?.total ?? 0 }} lượt · {{ thongKe.reviews?.reply_rate ?? 0 }}% đã phản hồi
+            </span>
           </div>
         </div>
       </section>
 
-      <!-- Biểu đồ doanh thu 12 tháng -->
-      <div class="card border-top border-0 border-4 border-primary shadow-sm rounded-4 mb-4">
-        <div class="card-header bg-white py-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
-          <div>
-            <h5 class="card-title fw-bold mb-0">
-              <i class="bi bi-bar-chart-line text-primary me-2"></i>Biểu đồ doanh thu 12 tháng — Năm {{ thongKe.revenue?.year || boLoc.year }}
-            </h5>
-            <p class="small text-secondary mb-0">Tổng hợp tiền thuê xe và phụ phí thực thu từng tháng.</p>
-          </div>
-          <div class="d-flex align-items-center gap-3 small">
-            <span><span class="d-inline-block rounded-1 bg-primary me-1" style="width: 12px; height: 12px;"></span>Tiền thuê đơn</span>
-            <span><span class="d-inline-block rounded-1 bg-warning me-1" style="width: 12px; height: 12px;"></span>Phụ phí thực thu</span>
-          </div>
-        </div>
-        <div class="card-body">
-          <div class="row g-2 align-items-end text-center" style="min-height: 250px;">
-            <div v-for="thang in monthlyChart" :key="thang.month" class="col-4 col-sm-2 col-lg-1">
-              <div
-                class="d-flex flex-column justify-content-end align-items-center"
-                style="height: 210px;"
-                :title="`${thang.label}: Tổng ${dinhDangTien(thang.total_revenue)}đ (Thuê: ${dinhDangTien(thang.booking_revenue)}đ, Phụ phí: ${dinhDangTien(thang.surcharge_revenue)}đ, ${thang.booking_count} đơn)`"
-              >
-                <span class="small text-secondary mb-1" style="font-size: 0.7rem;">
-                  {{ thang.total_revenue > 0 ? dinhDangNganGon(thang.total_revenue) : '' }}
+      <!-- Moment chính: Biểu đồ doanh thu 12 tháng (8 cột) + Xếp hạng Top 5 xe (4 cột) -->
+      <div class="row g-4 mb-4">
+        <div class="col-12 col-lg-8">
+          <div class="card h-100">
+            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <div>
+                <h2 class="h6 mb-0">Doanh thu theo tháng — {{ thongKe.revenue?.year || boLoc.year }}</h2>
+                <span class="small text-secondary">
+                  <template v-if="activeMonthItem">
+                    Tháng {{ activeMonthItem.month }}:
+                    <strong class="mr-mono text-dark">{{ dinhDangTien(activeMonthItem.total_revenue) }}đ</strong>
+                    (thuê {{ dinhDangTien(activeMonthItem.booking_revenue) }}đ, phụ phí {{ dinhDangTien(activeMonthItem.surcharge_revenue) }}đ · {{ activeMonthItem.booking_count }} đơn)
+                  </template>
+                  <template v-else>
+                    Di chuột hoặc bấm từng tháng để xem chi tiết
+                  </template>
                 </span>
-                <div
-                  class="w-75 d-flex flex-column justify-content-end rounded-top overflow-hidden bg-light border"
-                  style="height: 175px;"
-                >
-                  <div
-                    v-if="thang.surcharge_revenue > 0"
-                    class="bg-warning w-100"
-                    :style="{ height: chieuCaoCot(thang.surcharge_revenue) + '%' }"
-                  ></div>
-                  <div
-                    v-if="thang.booking_revenue > 0"
-                    class="bg-primary w-100"
-                    :style="{ height: chieuCaoCot(thang.booking_revenue) + '%' }"
-                  ></div>
+              </div>
+              <div class="d-flex align-items-center gap-3 small text-secondary">
+                <span class="d-inline-flex align-items-center gap-1">
+                  <span class="mr-legend-dot mr-legend-dot--accent"></span>Tháng cao nhất
+                </span>
+                <span class="d-inline-flex align-items-center gap-1">
+                  <span class="mr-legend-dot mr-legend-dot--base"></span>Tiền thuê
+                </span>
+                <span class="d-inline-flex align-items-center gap-1">
+                  <span class="mr-legend-dot mr-legend-dot--sub"></span>Phụ phí
+                </span>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <div class="mr-chart-wrap">
+                <!-- Trục Y lưới mảnh -->
+                <div class="mr-chart-grid" aria-hidden="true">
+                  <div v-for="(tick, idx) in yAxisTicks" :key="idx" class="mr-chart-grid-line">
+                    <span class="mr-chart-tick mr-mono">{{ tick }}</span>
+                  </div>
+                </div>
+
+                <!-- 12 cột doanh thu -->
+                <div class="mr-chart-bars">
+                  <button
+                    v-for="thang in monthlyChart"
+                    :key="thang.month"
+                    type="button"
+                    class="mr-bar-col"
+                    :class="{ 'is-selected': selectedMonth === thang.month }"
+                    v-on:mouseenter="hoveredMonth = thang.month"
+                    v-on:mouseleave="hoveredMonth = null"
+                    v-on:click="selectedMonth = selectedMonth === thang.month ? null : thang.month"
+                  >
+                    <div class="mr-bar-track">
+                      <div
+                        v-if="thang.total_revenue > 0"
+                        class="mr-bar-stack"
+                        :style="{ height: chieuCaoCot(thang.total_revenue) + '%' }"
+                      >
+                        <div
+                          v-if="thang.surcharge_revenue > 0"
+                          class="mr-bar-seg mr-bar-seg--sub"
+                          :style="{ flexGrow: thang.surcharge_revenue }"
+                        ></div>
+                        <div
+                          v-if="thang.booking_revenue > 0"
+                          class="mr-bar-seg"
+                          :class="thang.month === peakMonth ? 'mr-bar-seg--accent' : 'mr-bar-seg--base'"
+                          :style="{ flexGrow: thang.booking_revenue }"
+                        ></div>
+                      </div>
+                      <div v-else class="mr-bar-empty"></div>
+                    </div>
+                    <span class="mr-bar-label mr-mono">{{ thang.label.toLowerCase() }}</span>
+                  </button>
                 </div>
               </div>
-              <div class="fw-bold small mt-2">{{ thang.label }}</div>
-              <div class="text-secondary" style="font-size: 0.72rem;">{{ thang.booking_count }} đơn</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Danh sách xếp hạng Top 5 xe (khác dạng biểu đồ chính) -->
+        <div class="col-12 col-lg-4">
+          <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <h2 class="h6 mb-0">Top 5 xe doanh thu cao</h2>
+              <router-link to="/quan-ly-xe" class="small text-primary">Đội xe</router-link>
+            </div>
+            <div class="card-body">
+              <div v-if="thongKe.top_vehicles?.length" class="d-flex flex-column gap-3">
+                <div v-for="(xe, idx) in thongKe.top_vehicles" :key="xe.maXe" class="mr-rank-item">
+                  <div class="d-flex justify-content-between align-items-baseline gap-2 mb-1">
+                    <div class="text-truncate">
+                      <span class="mr-mono text-secondary me-2" style="font-size: 12px;">0{{ idx + 1 }}</span>
+                      <strong class="text-dark small">{{ xe.tenXe }}</strong>
+                    </div>
+                    <strong class="mr-mono small text-dark text-nowrap">{{ dinhDangTien(xe.booking_revenue) }}đ</strong>
+                  </div>
+                  <div class="mr-rank-bar mb-1">
+                    <div
+                      class="mr-rank-bar-fill"
+                      :class="{ 'is-lead': idx === 0 }"
+                      :style="{ width: tiLeTopXe(xe.booking_revenue) + '%' }"
+                    ></div>
+                  </div>
+                  <div class="d-flex justify-content-between align-items-center small text-secondary" style="font-size: 12px;">
+                    <span class="mr-mono">{{ xe.bienSo }} · {{ xe.rental_count }} lượt</span>
+                    <span v-if="xe.review_count > 0" class="mr-mono">
+                      {{ Number(xe.average_rating).toFixed(1) }} sao ({{ xe.review_count }})
+                    </span>
+                    <span v-else>Chưa có đánh giá</span>
+                  </div>
+                </div>
+              </div>
+              <div v-else class="text-center py-4 text-secondary small">
+                Chưa có dữ liệu doanh thu xe trong kỳ đã chọn.
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Chi tiết đơn thuê theo trạng thái & Tài khoản / Hồ sơ -->
-      <div class="row g-4 mb-4">
+      <!-- Hàng thứ hai: Phân bổ đơn thuê (7 cột) + Tổng quan hệ thống (5 cột) -->
+      <div class="row g-4">
         <div class="col-12 col-lg-7">
-          <div class="card border shadow-sm rounded-4 h-100">
-            <div class="card-header bg-white py-3">
-              <h5 class="card-title fw-bold mb-0">
-                <i class="bi bi-pie-chart text-primary me-2"></i>Phân bổ đơn thuê theo trạng thái
-              </h5>
+          <div class="card h-100">
+            <div class="card-header">
+              <h2 class="h6 mb-0">Phân bổ đơn thuê theo trạng thái</h2>
             </div>
             <div class="card-body">
               <div v-for="row in danhSachTrangThaiDon" :key="row.key" class="mb-3">
-                <div class="d-flex justify-content-between small mb-1">
-                  <span class="fw-medium">{{ row.label }}</span>
-                  <strong>{{ row.count }} đơn ({{ row.percent }}%)</strong>
+                <div class="d-flex justify-content-between align-items-center small mb-1">
+                  <span class="mr-status" :class="row.statusClass">{{ row.label }}</span>
+                  <span class="mr-mono text-secondary">{{ row.count }} đơn · {{ row.percent }}%</span>
                 </div>
-                <div class="progress" style="height: 8px;">
-                  <div class="progress-bar" :class="row.barClass" :style="{ width: row.percent + '%' }"></div>
+                <div class="mr-rank-bar">
+                  <div
+                    class="mr-rank-bar-fill"
+                    :class="{ 'is-lead': row.key === 'COMPLETED' }"
+                    :style="{ width: row.percent + '%' }"
+                  ></div>
                 </div>
               </div>
             </div>
@@ -234,136 +243,52 @@
         </div>
 
         <div class="col-12 col-lg-5">
-          <div class="card border shadow-sm rounded-4 mb-4">
-            <div class="card-header bg-white py-3">
-              <h5 class="card-title fw-bold mb-0">
-                <i class="bi bi-people text-primary me-2"></i>Tài khoản hệ thống
-              </h5>
+          <div class="card mb-4">
+            <div class="card-header">
+              <h2 class="h6 mb-0">Phụ phí và chất lượng phục vụ</h2>
             </div>
             <div class="card-body">
-              <ul class="list-group list-group-flush small">
-                <li class="list-group-item d-flex justify-content-between px-0">
-                  <span class="text-secondary">Tổng tài khoản</span>
-                  <strong>{{ thongKe.accounts?.total ?? 0 }}</strong>
-                </li>
-                <li class="list-group-item d-flex justify-content-between px-0">
-                  <span class="text-secondary">Khách hàng / Nhân viên / Admin</span>
-                  <strong>
-                    {{ thongKe.accounts?.customers ?? 0 }} / {{ thongKe.accounts?.staff ?? 0 }} / {{ thongKe.accounts?.admins ?? 0 }}
-                  </strong>
-                </li>
-                <li class="list-group-item d-flex justify-content-between px-0">
-                  <span class="text-secondary">Hoạt động / Đang bị khóa</span>
-                  <span>
-                    <strong class="text-success">{{ thongKe.accounts?.active ?? 0 }}</strong> /
-                    <strong class="text-danger">{{ thongKe.accounts?.locked ?? 0 }}</strong>
-                  </span>
-                </li>
-              </ul>
+              <div class="mr-kv-row">
+                <span class="text-secondary">Phụ phí thực thu</span>
+                <strong class="mr-mono text-dark">{{ dinhDangTien(thongKe.revenue?.surcharge_revenue) }}đ</strong>
+              </div>
+              <div class="mr-kv-row">
+                <span class="text-secondary">Phụ phí chưa thu</span>
+                <strong class="mr-mono" :class="(thongKe.revenue?.unpaid_surcharges || 0) > 0 ? 'text-primary' : 'text-dark'">
+                  {{ dinhDangTien(thongKe.revenue?.unpaid_surcharges) }}đ
+                </strong>
+              </div>
+              <div class="mr-kv-row">
+                <span class="text-secondary">Đánh giá chưa phản hồi</span>
+                <strong class="mr-mono text-dark">{{ thongKe.reviews?.unreplied ?? 0 }} / {{ thongKe.reviews?.total ?? 0 }}</strong>
+              </div>
             </div>
           </div>
 
-          <div class="card border shadow-sm rounded-4">
-            <div class="card-header bg-white py-3">
-              <h5 class="card-title fw-bold mb-0">
-                <i class="bi bi-shield-check text-primary me-2"></i>Hồ sơ xác thực (KYC)
-              </h5>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="h6 mb-0">Tài khoản và hồ sơ xác thực</h2>
             </div>
             <div class="card-body">
-              <ul class="list-group list-group-flush small">
-                <li class="list-group-item d-flex justify-content-between px-0">
-                  <span class="text-secondary">Tổng hồ sơ đã gửi</span>
-                  <strong>{{ thongKe.profiles?.total ?? 0 }}</strong>
-                </li>
-                <li class="list-group-item d-flex justify-content-between px-0">
-                  <span class="text-secondary">Chờ duyệt</span>
-                  <strong class="text-warning">{{ thongKe.profiles?.pending ?? 0 }}</strong>
-                </li>
-                <li class="list-group-item d-flex justify-content-between px-0">
-                  <span class="text-secondary">Đã duyệt</span>
-                  <strong class="text-success">{{ thongKe.profiles?.approved ?? 0 }}</strong>
-                </li>
-                <li class="list-group-item d-flex justify-content-between px-0">
-                  <span class="text-secondary">Từ chối</span>
-                  <strong class="text-danger">{{ thongKe.profiles?.rejected ?? 0 }}</strong>
-                </li>
-              </ul>
+              <div class="mr-kv-row">
+                <span class="text-secondary">Khách hàng / Nhân viên / Admin</span>
+                <strong class="mr-mono text-dark">
+                  {{ thongKe.accounts?.customers ?? 0 }} / {{ thongKe.accounts?.staff ?? 0 }} / {{ thongKe.accounts?.admins ?? 0 }}
+                </strong>
+              </div>
+              <div class="mr-kv-row">
+                <span class="text-secondary">Hoạt động / Đang bị khóa</span>
+                <strong class="mr-mono text-dark">
+                  {{ thongKe.accounts?.active ?? 0 }} / {{ thongKe.accounts?.locked ?? 0 }}
+                </strong>
+              </div>
+              <div class="mr-kv-row">
+                <span class="text-secondary">Hồ sơ KYC (Duyệt / Chờ / Từ chối)</span>
+                <strong class="mr-mono text-dark">
+                  {{ thongKe.profiles?.approved ?? 0 }} / {{ thongKe.profiles?.pending ?? 0 }} / {{ thongKe.profiles?.rejected ?? 0 }}
+                </strong>
+              </div>
             </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Bảng Top 5 xe doanh thu cao nhất -->
-      <div class="card border-top border-0 border-4 border-primary shadow-sm rounded-4">
-        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-          <div>
-            <h5 class="card-title fw-bold mb-0">
-              <i class="bi bi-trophy text-warning me-2"></i>Top 5 xe doanh thu cao nhất
-            </h5>
-            <p class="small text-secondary mb-0">Xếp hạng theo tổng doanh thu tiền thuê và lượt thuê hiệu quả.</p>
-          </div>
-          <router-link to="/quan-ly-xe" class="btn btn-sm btn-outline-primary">
-            Quản lý đội xe
-          </router-link>
-        </div>
-        <div class="card-body">
-          <div v-if="thongKe.top_vehicles?.length" class="table-responsive">
-            <table class="table table-bordered table-striped table-hover align-middle mb-0">
-              <thead class="table-light text-center text-nowrap">
-                <tr>
-                  <th>Hạng</th>
-                  <th>Xe thuê</th>
-                  <th>Loại xe</th>
-                  <th>Tình trạng</th>
-                  <th>Lượt thuê</th>
-                  <th>Doanh thu</th>
-                  <th>Đánh giá</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="(xe, idx) in thongKe.top_vehicles" :key="xe.maXe">
-                  <td class="text-center fw-bold">
-                    <span class="badge rounded-pill" :class="idx === 0 ? 'bg-warning text-dark' : 'bg-light text-dark border'">
-                      #{{ idx + 1 }}
-                    </span>
-                  </td>
-                  <td>
-                    <div class="d-flex align-items-center gap-2">
-                      <img
-                        v-if="xe.hinhAnh"
-                        :src="xe.hinhAnh"
-                        :alt="xe.tenXe"
-                        class="rounded border bg-light p-1"
-                        style="width: 56px; height: 42px; object-fit: contain;"
-                      />
-                      <div class="small">
-                        <div class="fw-bold text-dark">{{ xe.tenXe }}</div>
-                        <div class="text-secondary">{{ xe.maXe }} · {{ xe.bienSo }}</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td class="text-center small">{{ xe.loaiXe }}</td>
-                  <td class="text-center">
-                    <span class="badge rounded-pill" :class="layBadgeXe(xe.tinhTrang)">
-                      {{ dinhDangTinhTrangXe(xe.tinhTrang) }}
-                    </span>
-                  </td>
-                  <td class="text-center fw-bold">{{ xe.rental_count }}</td>
-                  <td class="text-end fw-bold text-primary text-nowrap">{{ dinhDangTien(xe.booking_revenue) }}đ</td>
-                  <td class="text-center small text-nowrap">
-                    <span v-if="xe.review_count > 0">
-                      <i class="bi bi-star-fill text-warning me-1"></i>
-                      <strong>{{ Number(xe.average_rating).toFixed(1) }}</strong>
-                      <span class="text-secondary"> ({{ xe.review_count }})</span>
-                    </span>
-                    <span v-else class="text-muted">Chưa có</span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <div v-else class="text-center py-4 text-secondary small">
-            Chưa có dữ liệu doanh thu xe trong khoảng thời gian đã chọn.
           </div>
         </div>
       </div>
@@ -387,6 +312,8 @@ export default {
         to_date: ''
       },
       cacNam: [currentYear - 2, currentYear - 1, currentYear, currentYear + 1],
+      hoveredMonth: null,
+      selectedMonth: null,
       isLoading: false,
       toastMessage: ''
     }
@@ -402,18 +329,50 @@ export default {
       const maxVal = Math.max(...this.monthlyChart.map((m) => Number(m.total_revenue || 0)), 0)
       return maxVal > 0 ? maxVal : 1
     },
+    peakMonth() {
+      let bestMonth = null
+      let bestVal = 0
+      this.monthlyChart.forEach((m) => {
+        const val = Number(m.total_revenue || 0)
+        if (val > bestVal) {
+          bestVal = val
+          bestMonth = m.month
+        }
+      })
+      return bestMonth
+    },
+    activeMonthItem() {
+      const target = this.hoveredMonth || this.selectedMonth || this.peakMonth
+      if (!target) return null
+      return this.monthlyChart.find((m) => m.month === target) || null
+    },
+    yAxisTicks() {
+      const maxVal = Math.max(...this.monthlyChart.map((m) => Number(m.total_revenue || 0)), 0)
+      if (maxVal <= 0) return ['0đ', '', '', '']
+      return [
+        this.dinhDangNganGon(maxVal),
+        this.dinhDangNganGon(maxVal * (2 / 3)),
+        this.dinhDangNganGon(maxVal * (1 / 3)),
+        '0'
+      ]
+    },
+    maxTopVehicleRevenue() {
+      const list = this.thongKe?.top_vehicles || []
+      const maxVal = Math.max(...list.map((v) => Number(v.booking_revenue || 0)), 0)
+      return maxVal > 0 ? maxVal : 1
+    },
     danhSachTrangThaiDon() {
       const b = this.thongKe?.bookings || {}
       const total = Number(b.total || 0)
       const defs = [
-        { key: 'COMPLETED', label: 'Hoàn thành (COMPLETED)', barClass: 'bg-success' },
-        { key: 'IN_PROGRESS', label: 'Đang thuê (IN_PROGRESS)', barClass: 'bg-info' },
-        { key: 'CONFIRMED', label: 'Đã xác nhận (CONFIRMED)', barClass: 'bg-primary' },
-        { key: 'PAID', label: 'Đã thanh toán (PAID)', barClass: 'bg-primary bg-opacity-75' },
-        { key: 'PENDING_PAYMENT', label: 'Chờ thanh toán (PENDING_PAYMENT)', barClass: 'bg-warning' },
-        { key: 'PAYMENT_MISMATCH', label: 'Sai lệch thanh toán (PAYMENT_MISMATCH)', barClass: 'bg-danger' },
-        { key: 'CANCELLED', label: 'Đã hủy (CANCELLED)', barClass: 'bg-secondary' },
-        { key: 'EXPIRED', label: 'Hết hạn (EXPIRED)', barClass: 'bg-secondary bg-opacity-50' }
+        { key: 'COMPLETED', label: 'Hoàn thành', statusClass: 'mr-status--ok' },
+        { key: 'IN_PROGRESS', label: 'Đang thuê', statusClass: 'mr-status--live' },
+        { key: 'CONFIRMED', label: 'Đã xác nhận', statusClass: 'mr-status--live' },
+        { key: 'PAID', label: 'Đã thanh toán', statusClass: 'mr-status--ok' },
+        { key: 'PENDING_PAYMENT', label: 'Chờ thanh toán', statusClass: 'mr-status--warn' },
+        { key: 'PAYMENT_MISMATCH', label: 'Sai lệch thanh toán', statusClass: 'mr-status--err' },
+        { key: 'CANCELLED', label: 'Đã hủy', statusClass: 'mr-status--muted' },
+        { key: 'EXPIRED', label: 'Hết hạn', statusClass: 'mr-status--muted' }
       ]
 
       return defs.map((item) => {
@@ -461,6 +420,7 @@ export default {
         from_date: '',
         to_date: ''
       }
+      this.selectedMonth = null
       this.getThongKe()
     },
     chieuCaoCot(amount) {
@@ -468,14 +428,10 @@ export default {
       if (val <= 0) return 0
       return Math.max(4, Math.round((val / this.maxMonthlyRevenue) * 100))
     },
-    dinhDangTinhTrangXe(tinhTrang) {
-      const map = { san_sang: 'Sẵn sàng', dang_thue: 'Đang thuê', bao_tri: 'Bảo trì' }
-      return map[tinhTrang] || tinhTrang
-    },
-    layBadgeXe(tinhTrang) {
-      if (tinhTrang === 'san_sang') return 'bg-success-subtle text-success-emphasis'
-      if (tinhTrang === 'dang_thue') return 'bg-info-subtle text-info-emphasis'
-      return 'bg-warning-subtle text-warning-emphasis'
+    tiLeTopXe(amount) {
+      const val = Number(amount || 0)
+      if (val <= 0) return 0
+      return Math.max(6, Math.round((val / this.maxTopVehicleRevenue) * 100))
     },
     dinhDangTien(gia) {
       return new Intl.NumberFormat('vi-VN').format(gia || 0)
@@ -484,10 +440,180 @@ export default {
       const num = Number(gia || 0)
       if (num >= 1000000) return `${(num / 1000000).toFixed(1)}tr`
       if (num >= 1000) return `${Math.round(num / 1000)}k`
-      return String(num)
+      return String(Math.round(num))
     }
   }
 }
 </script>
 
-<style></style>
+<style scoped>
+.mr-legend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.mr-legend-dot--accent {
+  background-color: var(--accent);
+}
+
+.mr-legend-dot--base {
+  background-color: #c8bfb0;
+}
+
+.mr-legend-dot--sub {
+  background-color: #6b6359;
+}
+
+.mr-chart-wrap {
+  position: relative;
+  height: 280px;
+  padding-left: 44px;
+  padding-bottom: 28px;
+}
+
+.mr-chart-grid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.mr-chart-grid-line {
+  position: relative;
+  border-top: 1px dashed var(--hairline);
+}
+
+.mr-chart-tick {
+  position: absolute;
+  left: 0;
+  top: -8px;
+  font-size: 11px;
+  color: var(--text-muted);
+  width: 38px;
+  text-align: right;
+}
+
+.mr-chart-bars {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+}
+
+.mr-bar-col {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.mr-bar-track {
+  width: 100%;
+  max-width: 30px;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+
+.mr-bar-stack {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  border-radius: 4px 4px 0 0;
+  overflow: hidden;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.mr-bar-col:hover .mr-bar-stack,
+.mr-bar-col.is-selected .mr-bar-stack {
+  opacity: 0.85;
+}
+
+.mr-bar-seg {
+  width: 100%;
+  min-height: 2px;
+}
+
+.mr-bar-seg--base {
+  background-color: #c8bfb0;
+}
+
+.mr-bar-seg--accent {
+  background-color: var(--accent);
+}
+
+.mr-bar-seg--sub {
+  background-color: #6b6359;
+}
+
+.mr-bar-empty {
+  width: 100%;
+  height: 2px;
+  background-color: var(--hairline-strong);
+  border-radius: 2px;
+}
+
+.mr-bar-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1;
+}
+
+.mr-bar-col.is-selected .mr-bar-label {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.mr-rank-bar {
+  width: 100%;
+  height: 5px;
+  border-radius: 3px;
+  background-color: var(--surface-raised);
+  overflow: hidden;
+}
+
+.mr-rank-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  background-color: #9c9387;
+}
+
+.mr-rank-bar-fill.is-lead {
+  background-color: var(--accent);
+}
+
+.mr-kv-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.mr-kv-row:first-child {
+  padding-top: 0;
+}
+
+.mr-kv-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+</style>
