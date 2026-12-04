@@ -62,6 +62,9 @@
             </div>
           </div>
         </div>
+
+        <!-- PB18: Đánh giá công khai theo xe (Đồng Sỹ Trọng) -->
+        <DanhGiaXeSection :ma-xe="xe.maXe" />
       </div>
 
       <div class="col-12 col-lg-5">
@@ -71,7 +74,16 @@
               <div>
                 <p class="text-primary fw-semibold small mb-1">{{ xe.hangXe }} · {{ xe.loaiXe }}</p>
                 <h1 class="h3 fw-bold mb-1">{{ xe.tenXe }}</h1>
-                <p class="small text-secondary mb-0">Mã xe: {{ xe.maXe }}</p>
+                <p class="small text-secondary mb-1">Mã xe: {{ xe.maXe }}</p>
+                <div class="small">
+                  <span v-if="xe.review_count > 0" class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-2 py-1">
+                    <i class="bi bi-star-fill text-warning me-1"></i>
+                    {{ Number(xe.average_rating || 0).toFixed(1) }} / 5 ({{ xe.review_count }} đánh giá)
+                  </span>
+                  <span v-else class="text-secondary">
+                    <i class="bi bi-star me-1"></i>Chưa có đánh giá
+                  </span>
+                </div>
               </div>
               <span class="badge rounded-pill px-3 py-2" :class="layBadgeTinhTrangXe(xe.tinhTrang)">
                 {{ dinhDangTinhTrangXe(xe.tinhTrang) }}
@@ -167,6 +179,7 @@
 
 <script>
 import axios from 'axios'
+import DanhGiaXeSection from '@/views/SyTrong/DanhGiaXeSection.vue'
 
 function getDefaultDateTimeString(addHours) {
   const date = new Date(Date.now() + addHours * 3600 * 1000)
@@ -176,6 +189,9 @@ function getDefaultDateTimeString(addHours) {
 }
 
 export default {
+  components: {
+    DanhGiaXeSection
+  },
   data() {
     return {
       xe: null,
@@ -232,7 +248,7 @@ export default {
           headers: { Accept: 'application/json' }
         })
         .then((response) => {
-          if (response.data.status == 1) {
+          if (Boolean(response.data?.status)) {
             this.xe = response.data.data
             const sourceId = Number(this.$route.query.rebookFrom || 0)
             if (sourceId > 0 && localStorage.getItem('auth_token')) {
@@ -311,7 +327,7 @@ export default {
           }
         )
         .then((response) => {
-          if (response.data.status == 1) {
+          if (Boolean(response.data?.status)) {
             const bookingData = response.data.data
             this.$router.push({
               name: 'ThanhToanBooking',

@@ -5,7 +5,7 @@
         <p class="text-primary fw-semibold mb-1">TÀI KHOẢN CỦA TÔI</p>
         <h1 class="h2 fw-bold mb-1">Quản lý đơn &amp; Lịch sử thuê xe</h1>
         <p class="text-secondary mb-0">
-          Theo dõi đơn đang hoạt động, thanh toán VietQR, hủy đơn theo chính sách và thuê lại từ lịch sử.
+          Theo dõi đơn đang hoạt động, xác nhận nhận xe, trả xe, thanh toán phụ phí, đánh giá và thuê lại.
         </p>
       </div>
       <div class="d-flex gap-2">
@@ -85,7 +85,7 @@
           <div class="col-12 col-lg-4">
             <div class="input-group">
               <span class="input-group-text bg-light"><i class="bi bi-search text-secondary"></i></span>
-              <input v-model="tuKhoa" type="search" class="form-control" placeholder="Tìm mã đơn, THUEXE_..., tên xe, biển số..." />
+              <input v-model="tuKhoa" type="search" class="form-control" placeholder="Tìm mã đơn, THUEXE..., tên xe, biển số..." />
             </div>
           </div>
           <div class="col-12 col-lg-8">
@@ -106,7 +106,7 @@
       </div>
     </div>
 
-    <!-- Thông báo thao tác / Cảnh báo xe không sẵn sàng -->
+    <!-- Thông báo thao tác -->
     <div v-if="toastMessage" class="alert rounded-4 mb-4 d-flex justify-content-between align-items-center shadow-sm" :class="toastAlertClass" role="alert">
       <span>{{ toastMessage }}</span>
       <button type="button" class="btn-close" v-on:click="toastMessage = ''"></button>
@@ -128,9 +128,60 @@
               <span class="badge bg-light text-secondary border font-monospace">{{ value.transfer_code }}</span>
               <span class="small text-secondary">· Tạo lúc {{ dinhDangNgayGio(value.created_at) }}</span>
             </div>
-            <span class="badge rounded-pill px-3 py-2" :class="layBadgeClass(value.status)">
-              {{ dinhDangTrangThai(value.status) }}
-            </span>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <span
+                v-if="value.status === 'IN_PROGRESS' && value.handover_summary?.da_kiem_tra_tra_xe"
+                class="badge rounded-pill bg-info-subtle text-info-emphasis px-3 py-2"
+              >
+                Đã kiểm tra trả xe
+              </span>
+              <span
+                v-else-if="value.status === 'IN_PROGRESS' && value.handover_summary?.kh_yeu_cau_tra"
+                class="badge rounded-pill bg-primary-subtle text-primary-emphasis px-3 py-2"
+              >
+                Đã báo trả xe — Chờ kiểm tra
+              </span>
+              <span class="badge rounded-pill px-3 py-2" :class="layBadgeClass(value.status)">
+                {{ dinhDangTrangThai(value.status) }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Thông báo chờ xác nhận nhận xe 2 chiều (PB14) -->
+          <div
+            v-if="canXacNhanNhanXe(value)"
+            class="alert alert-primary rounded-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3 py-2 small"
+          >
+            <div>
+              <i class="bi bi-clipboard2-check me-2"></i>
+              <strong>Nhân viên đã lập biên bản bàn giao xe!</strong> Vui lòng kiểm tra thông số xe và bấm xác nhận nhận xe để bắt đầu chuyến đi.
+            </div>
+            <button
+              type="button"
+              class="btn btn-sm btn-primary fw-semibold text-nowrap"
+              v-on:click="moModalNhanXe(value)"
+            >
+              Xem biên bản &amp; Xác nhận nhận xe
+            </button>
+          </div>
+
+          <!-- Thông báo phụ phí chưa thanh toán (PB17) -->
+          <div
+            v-if="value.surcharge_summary?.chua_thanh_toan > 0"
+            class="alert alert-warning rounded-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3 py-2 small"
+          >
+            <div>
+              <i class="bi bi-exclamation-triangle me-2"></i>
+              Đơn phát sinh khoản phụ phí chưa thanh toán:
+              <strong class="text-danger">{{ dinhDangTien(value.surcharge_summary.chua_thanh_toan) }}đ</strong>.
+            </div>
+            <button
+              type="button"
+              class="btn btn-sm btn-warning fw-semibold text-nowrap"
+              v-on:click="moModalPhuPhi(value)"
+            >
+              <i class="bi bi-qr-code-scan me-1"></i>Thanh toán phụ phí
+            </button>
           </div>
 
           <div class="row g-4 align-items-center">
@@ -158,6 +209,12 @@
                   <span class="text-secondary">Trả xe:</span>
                   <strong>{{ dinhDangNgayGio(value.end_date) }}</strong>
                 </div>
+                <div v-if="value.surcharge_summary?.tong_phu_phi > 0" class="d-flex justify-content-between border-top pt-2 mt-2">
+                  <span class="text-secondary">Phụ phí phát sinh:</span>
+                  <strong :class="value.surcharge_summary.chua_thanh_toan > 0 ? 'text-danger' : 'text-success'">
+                    {{ dinhDangTien(value.surcharge_summary.tong_phu_phi) }}đ
+                  </strong>
+                </div>
                 <div v-if="value.ghi_chu" class="border-top pt-2 mt-2 text-secondary">
                   <i class="bi bi-info-circle me-1"></i>{{ value.ghi_chu }}
                 </div>
@@ -165,7 +222,7 @@
             </div>
 
             <div class="col-12 col-md-3 text-md-end">
-              <span class="small text-secondary d-block">Tổng tiền</span>
+              <span class="small text-secondary d-block">Tổng tiền thuê</span>
               <strong class="fs-4 text-primary d-block mb-3">{{ dinhDangTien(value.total_amount) }}đ</strong>
 
               <div class="d-flex flex-wrap justify-content-md-end gap-2">
@@ -184,6 +241,55 @@
                 >
                   Xem hợp đồng
                 </router-link>
+
+                <!-- PB14: Xác nhận nhận xe hoặc xem biên bản -->
+                <button
+                  v-if="canXacNhanNhanXe(value)"
+                  type="button"
+                  class="btn btn-sm btn-success fw-semibold"
+                  v-on:click="moModalNhanXe(value)"
+                >
+                  <i class="bi bi-check2-circle me-1"></i>Xác nhận nhận xe
+                </button>
+                <button
+                  v-else-if="value.handover_summary"
+                  type="button"
+                  class="btn btn-sm btn-outline-primary"
+                  v-on:click="moModalNhanXe(value)"
+                >
+                  Xem biên bản
+                </button>
+
+                <!-- PB15: Khách hàng gửi yêu cầu trả xe -->
+                <button
+                  v-if="value.status === 'IN_PROGRESS' && !value.handover_summary?.kh_yeu_cau_tra"
+                  type="button"
+                  class="btn btn-sm btn-primary fw-semibold"
+                  v-on:click="moModalTraXe(value)"
+                >
+                  <i class="bi bi-arrow-return-left me-1"></i>Trả xe
+                </button>
+
+                <!-- PB17: Xem / Thanh toán phụ phí -->
+                <button
+                  v-if="value.surcharge_summary?.tong_phu_phi > 0"
+                  type="button"
+                  class="btn btn-sm fw-semibold"
+                  :class="value.surcharge_summary.chua_thanh_toan > 0 ? 'btn-warning' : 'btn-outline-secondary'"
+                  v-on:click="moModalPhuPhi(value)"
+                >
+                  {{ value.surcharge_summary.chua_thanh_toan > 0 ? 'Thanh toán phụ phí' : 'Xem phụ phí' }}
+                </button>
+
+                <!-- PB18: Đánh giá dịch vụ cho đơn COMPLETED chưa đánh giá -->
+                <button
+                  v-if="value.status === 'COMPLETED' && !value.has_reviewed"
+                  type="button"
+                  class="btn btn-sm btn-warning fw-semibold"
+                  v-on:click="moModalDanhGia(value)"
+                >
+                  <i class="bi bi-star-fill me-1"></i>Đánh giá dịch vụ
+                </button>
 
                 <button
                   v-if="laDonLichSu(value.status)"
@@ -217,6 +323,30 @@
                   Hủy đơn
                 </button>
               </div>
+            </div>
+          </div>
+
+          <!-- PB18: Hiển thị đánh giá đã gửi & phản hồi của shop -->
+          <div v-if="value.status === 'COMPLETED' && value.has_reviewed && value.review" class="border-top pt-3 mt-3 small">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-1">
+              <div>
+                <span class="fw-bold text-dark me-2">Đánh giá của bạn:</span>
+                <i
+                  v-for="s in 5"
+                  :key="s"
+                  class="bi me-1"
+                  :class="s <= value.review.so_sao ? 'bi-star-fill text-warning' : 'bi-star text-secondary'"
+                ></i>
+                <strong class="ms-1">({{ value.review.so_sao }}/5)</strong>
+              </div>
+              <span class="text-secondary">{{ dinhDangNgayGio(value.review.created_at) }}</span>
+            </div>
+            <p v-if="value.review.noi_dung" class="mb-2 text-dark">{{ value.review.noi_dung }}</p>
+            <div v-if="value.review.phan_hoi" class="bg-primary-subtle border-start border-4 border-primary rounded-2 p-2 px-3">
+              <strong class="text-primary d-block mb-1">
+                <i class="bi bi-reply-fill me-1"></i>Phản hồi từ MotoRent
+              </strong>
+              <span class="text-dark">{{ value.review.phan_hoi }}</span>
             </div>
           </div>
         </div>
@@ -326,16 +456,56 @@
         </div>
       </div>
     </div>
+
+    <!-- Modal Nhận Xe 2 Chiều (PB14 — Nguyễn Văn Tài) -->
+    <NhanXeModal
+      ref="nhanXeModal"
+      modal-id="customerHandoverModal"
+      mode="customer"
+      v-on:updated="onModalUpdated"
+    />
+
+    <!-- Modal Yêu Cầu Trả Xe (PB15 — Nguyễn Đàm Minh Tài) -->
+    <YeuCauTraXeModal
+      ref="traXeModal"
+      modal-id="customerRequestReturnModal"
+      v-on:returned="onModalUpdated"
+    />
+
+    <!-- Modal Xem & Thanh Toán Phụ Phí (PB17 — Kiều Văn Quốc) -->
+    <XuLyPhuPhiModal
+      ref="phuPhiModal"
+      modal-id="customerSurchargeModal"
+      mode="customer"
+      v-on:updated="onModalUpdated"
+    />
+
+    <!-- Modal Đánh Giá Dịch Vụ (PB18 — Đồng Sỹ Trọng) -->
+    <DanhGiaModal
+      ref="danhGiaModal"
+      modal-id="customerReviewModal"
+      v-on:reviewed="onModalUpdated"
+    />
   </div>
 </template>
 
 <script>
 import axios from 'axios'
+import NhanXeModal from '@/views/VanTai/NhanXeModal.vue'
+import YeuCauTraXeModal from '@/views/MinhTai/YeuCauTraXeModal.vue'
+import XuLyPhuPhiModal from '@/views/VanQuoc/XuLyPhuPhiModal.vue'
+import DanhGiaModal from '@/views/SyTrong/DanhGiaModal.vue'
 
 const ACTIVE_STATUSES = ['PENDING_PAYMENT', 'PAYMENT_MISMATCH', 'PAID', 'CONFIRMED', 'IN_PROGRESS']
 const HISTORY_STATUSES = ['COMPLETED', 'CANCELLED', 'EXPIRED']
 
 export default {
+  components: {
+    NhanXeModal,
+    YeuCauTraXeModal,
+    XuLyPhuPhiModal,
+    DanhGiaModal
+  },
   data() {
     return {
       listBooking: [],
@@ -426,11 +596,11 @@ export default {
           }
         })
         .then((response) => {
-          if (response.data.status == 1) {
+          if (Boolean(response.data?.status)) {
             this.listBooking = response.data.data || []
           } else {
             this.toastType = 'danger'
-            this.toastMessage = response.data.message || 'Không thể tải danh sách đơn.'
+            this.toastMessage = response.data?.message || 'Không thể tải danh sách đơn.'
           }
         })
         .catch((error) => {
@@ -440,6 +610,32 @@ export default {
         .finally(() => {
           this.isLoading = false
         })
+    },
+    canXacNhanNhanXe(don) {
+      return (
+        don.status === 'CONFIRMED' &&
+        Boolean(don.handover_summary?.nv_xac_nhan_giao) &&
+        !don.handover_summary?.kh_xac_nhan_nhan
+      )
+    },
+    moModalNhanXe(don) {
+      this.$refs.nhanXeModal.open(don, 'customer')
+    },
+    moModalTraXe(don) {
+      this.$refs.traXeModal.open(don)
+    },
+    moModalPhuPhi(don) {
+      this.$refs.phuPhiModal.open(don, [], 'customer')
+    },
+    moModalDanhGia(don) {
+      this.$refs.danhGiaModal.open(don)
+    },
+    onModalUpdated(payload) {
+      if (payload?.message) {
+        this.toastType = 'success'
+        this.toastMessage = payload.message
+      }
+      this.getBooking()
     },
     xoaBooking() {
       if (!this.xoa_booking.id) return
@@ -458,13 +654,13 @@ export default {
           }
         )
         .then((response) => {
-          if (response.data.status == 1) {
+          if (Boolean(response.data?.status)) {
             this.toastType = 'success'
-            this.toastMessage = response.data.message || 'Hủy đơn đặt xe thành công.'
+            this.toastMessage = response.data?.message || 'Hủy đơn đặt xe thành công.'
             this.getBooking()
           } else {
             this.toastType = 'danger'
-            this.toastMessage = response.data.message || 'Không thể hủy đơn đặt xe.'
+            this.toastMessage = response.data?.message || 'Không thể hủy đơn đặt xe.'
           }
         })
         .catch((error) => {

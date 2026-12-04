@@ -24,8 +24,16 @@
         <div class="col-6 small text-secondary">
           <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>{{ xe.namSanXuat }}
         </div>
-        <div class="col-12 small text-secondary">
+        <div class="col-6 small text-secondary">
           <i class="bi bi-card-text me-1" aria-hidden="true"></i>{{ xe.bienSo }}
+        </div>
+        <div class="col-6 small text-secondary text-end">
+          <template v-if="xe.review_count > 0">
+            <i class="bi bi-star-fill text-warning me-1" aria-hidden="true"></i>
+            <strong class="text-dark">{{ Number(xe.average_rating || 0).toFixed(1) }}</strong>
+            <span> ({{ xe.review_count }})</span>
+          </template>
+          <span v-else class="text-muted">Chưa có ĐG</span>
         </div>
       </div>
 
