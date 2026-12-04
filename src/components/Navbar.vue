@@ -216,7 +216,7 @@ function dangXuat() {
   const token = localStorage.getItem('auth_token')
   axios
     .post(
-      'http://127.0.0.1:8000/api/logout',
+      '/api/logout',
       {},
       {
         headers: {
@@ -476,3 +476,4 @@ function dangXuat() {
   }
 }
 </style>
+

@@ -276,7 +276,7 @@ export default {
       }
 
       axios
-        .get(`http://127.0.0.1:8000/api/bookings/${this.$route.params.id}/status`, {
+        .get(`/api/bookings/${this.$route.params.id}/status`, {
           headers: {
             Authorization: `Bearer ${localStorage.getItem('auth_token')}`,
             Accept: 'application/json'
@@ -313,7 +313,7 @@ export default {
 
       axios
         .post(
-          `http://127.0.0.1:8000/api/bookings/${this.booking.id}/verify-payment`,
+          `/api/bookings/${this.booking.id}/verify-payment`,
           {},
           {
             headers: {
@@ -405,3 +405,4 @@ export default {
 </script>
 
 <style></style>
+

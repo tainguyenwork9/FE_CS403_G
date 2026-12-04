@@ -164,7 +164,7 @@ export default {
       this.toastMessage = ''
 
       axios
-        .get('http://127.0.0.1:8000/api/profile', {
+        .get('/api/profile', {
           headers: {
             Authorization: `Bearer ${localStorage.getItem('auth_token')}`,
             Accept: 'application/json'
@@ -226,7 +226,7 @@ export default {
 
       axios
         .put(
-          'http://127.0.0.1:8000/api/profile',
+          '/api/profile',
           {
             hoTen: this.edit_ho_so.hoTen,
             ngaySinh: this.edit_ho_so.ngaySinh,
@@ -255,7 +255,7 @@ export default {
             formData.append('soGPLX', this.edit_ho_so.soGPLX)
             documents.forEach(([field, file]) => formData.append(field, file))
 
-            return axios.post('http://127.0.0.1:8000/api/profile/upload-docs', formData, {
+            return axios.post('/api/profile/upload-docs', formData, {
               headers: authHeaders
             })
           }
@@ -295,3 +295,4 @@ export default {
 </script>
 
 <style></style>
+

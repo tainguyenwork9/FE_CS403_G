@@ -275,7 +275,7 @@ export default {
       this.isLoading = true
 
       axios
-        .get('http://127.0.0.1:8000/api/admin/profiles', {
+        .get('/api/admin/profiles', {
           headers: {
             Authorization: `Bearer ${localStorage.getItem('auth_token')}`,
             Accept: 'application/json'
@@ -311,7 +311,7 @@ export default {
 
       axios
         .post(
-          'http://127.0.0.1:8000/api/admin/profiles/update-status',
+          '/api/admin/profiles/update-status',
           {
             maHoSo: hoSo.maHoSo,
             action: action
@@ -357,3 +357,4 @@ export default {
 </script>
 
 <style></style>
+

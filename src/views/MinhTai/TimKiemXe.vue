@@ -141,7 +141,7 @@ export default {
       this.toastMessage = ''
 
       axios
-        .get('http://127.0.0.1:8000/api/vehicles', {
+        .get('/api/vehicles', {
           headers: { Accept: 'application/json' }
         })
         .then((response) => {
@@ -176,3 +176,4 @@ export default {
 </script>
 
 <style></style>
+

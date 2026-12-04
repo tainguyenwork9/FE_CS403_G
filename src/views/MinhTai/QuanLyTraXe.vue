@@ -428,7 +428,7 @@ import axios from 'axios'
 import { Modal } from 'bootstrap'
 import XuLyPhuPhiModal from '@/views/VanQuoc/XuLyPhuPhiModal.vue'
 
-const API_BASE = 'http://127.0.0.1:8000/api'
+const API_BASE = '/api'
 const FUEL_MAP = { '0%': 0, '25%': 1, '50%': 2, '75%': 3, '100%': 4 }
 
 export default {
@@ -760,3 +760,4 @@ export default {
 </script>
 
 <style></style>
+

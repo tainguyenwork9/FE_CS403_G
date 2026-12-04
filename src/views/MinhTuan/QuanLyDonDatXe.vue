@@ -538,7 +538,7 @@ export default {
       this.isLoading = true
 
       axios
-        .get('http://127.0.0.1:8000/api/bookings', {
+        .get('/api/bookings', {
           headers: {
             Authorization: `Bearer ${localStorage.getItem('auth_token')}`,
             Accept: 'application/json'
@@ -593,7 +593,7 @@ export default {
 
       axios
         .post(
-          `http://127.0.0.1:8000/api/bookings/${this.xoa_booking.id}/cancel`,
+          `/api/bookings/${this.xoa_booking.id}/cancel`,
           { ghi_chu: this.xoa_booking.ghi_chu || null },
           {
             headers: {
@@ -625,7 +625,7 @@ export default {
       this.toastMessage = ''
 
       axios
-        .get(`http://127.0.0.1:8000/api/bookings/${don.id}/rebook-info`, {
+        .get(`/api/bookings/${don.id}/rebook-info`, {
           headers: {
             Authorization: `Bearer ${localStorage.getItem('auth_token')}`,
             Accept: 'application/json'
@@ -721,3 +721,4 @@ export default {
 </script>
 
 <style></style>
+

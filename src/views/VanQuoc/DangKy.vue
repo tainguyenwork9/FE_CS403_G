@@ -104,7 +104,7 @@ export default {
 
       axios
         .post(
-          'http://127.0.0.1:8000/api/register',
+          '/api/register',
           {
             tenDangNhap: this.them_tai_khoan.tenDangNhap,
             matKhau: this.them_tai_khoan.matKhau,
@@ -145,3 +145,4 @@ export default {
 </script>
 
 <style></style>
+

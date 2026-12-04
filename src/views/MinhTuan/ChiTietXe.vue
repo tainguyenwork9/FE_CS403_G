@@ -248,7 +248,7 @@ export default {
       this.vehicleError = ''
 
       axios
-        .get(`http://127.0.0.1:8000/api/vehicles/${this.$route.params.maXe}`, {
+        .get(`/api/vehicles/${this.$route.params.maXe}`, {
           headers: { Accept: 'application/json' }
         })
         .then((response) => {
@@ -272,7 +272,7 @@ export default {
     },
     getRebookInfo(sourceId) {
       axios
-        .get(`http://127.0.0.1:8000/api/bookings/${sourceId}/rebook-info`, {
+        .get(`/api/bookings/${sourceId}/rebook-info`, {
           headers: {
             Authorization: `Bearer ${localStorage.getItem('auth_token')}`,
             Accept: 'application/json'
@@ -316,7 +316,7 @@ export default {
 
       axios
         .post(
-          'http://127.0.0.1:8000/api/bookings',
+          '/api/bookings',
           {
             car_id: this.xe.maXe,
             start_date: this.them_booking.start_date,
@@ -369,3 +369,4 @@ export default {
 </script>
 
 <style></style>
+

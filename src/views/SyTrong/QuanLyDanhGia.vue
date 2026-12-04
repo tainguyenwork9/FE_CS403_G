@@ -256,7 +256,7 @@
 import axios from 'axios'
 import { Modal } from 'bootstrap'
 
-const API_BASE = 'http://127.0.0.1:8000/api'
+const API_BASE = '/api'
 
 export default {
   data() {
@@ -430,3 +430,4 @@ export default {
 </script>
 
 <style></style>
+

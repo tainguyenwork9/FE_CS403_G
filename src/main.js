@@ -2,10 +2,15 @@ import { createApp } from 'vue'
 import axios from 'axios'
 import App from './App.vue'
 import router from './router'
+import { API_BASE_URL } from './config/api'
 import 'bootstrap/dist/css/bootstrap.min.css'
 import 'bootstrap'
 import 'bootstrap-icons/font/bootstrap-icons.css'
 import '@/assets/style.css'
+
+// All relative /api calls use the deployed backend in production and Vite's
+// local proxy during development.
+axios.defaults.baseURL = API_BASE_URL
 
 // Mỗi lần khởi chạy server FE mới hoặc mở tab mới: tự xóa phiên đăng nhập cũ nếu không chọn "Ghi nhớ đăng nhập"
 const currentBootId = typeof __APP_BOOT_ID__ !== 'undefined' ? __APP_BOOT_ID__ : 'default'
@@ -21,7 +26,7 @@ if (sessionStorage.getItem('app_boot_id') !== currentBootId) {
 const savedToken = localStorage.getItem('auth_token')
 if (savedToken && savedToken !== 'undefined' && savedToken !== 'null') {
   axios
-    .get('http://127.0.0.1:8000/api/profile', {
+    .get('/api/profile', {
       headers: {
         Authorization: `Bearer ${savedToken}`,
         Accept: 'application/json'

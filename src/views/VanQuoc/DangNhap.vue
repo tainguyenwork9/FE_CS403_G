@@ -86,7 +86,7 @@ export default {
 
       axios
         .post(
-          'http://127.0.0.1:8000/api/login',
+          '/api/login',
           {
             tenDangNhap: this.form_login.tenDangNhap,
             matKhau: this.form_login.matKhau
@@ -129,3 +129,4 @@ export default {
 </script>
 
 <style></style>
+

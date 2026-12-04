@@ -348,7 +348,7 @@ export default {
       this.isLoading = true
 
       axios
-        .get('http://127.0.0.1:8000/api/staff/bookings', {
+        .get('/api/staff/bookings', {
           params: {
             status: this.boLocTrangThai,
             search: this.tuKhoa.trim() || undefined,
@@ -401,7 +401,7 @@ export default {
 
       axios
         .patch(
-          `http://127.0.0.1:8000/api/staff/bookings/${don.id}/status`,
+          `/api/staff/bookings/${don.id}/status`,
           {
             id: don.id,
             status: status,
@@ -487,3 +487,4 @@ export default {
 </script>
 
 <style></style>
+

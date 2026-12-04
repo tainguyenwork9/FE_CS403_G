@@ -77,7 +77,7 @@ export default {
 
       axios
         .post(
-          'http://127.0.0.1:8000/api/change-password',
+          '/api/change-password',
           {
             matKhauCu: this.edit_mat_khau.matKhauCu,
             matKhauMoi: this.edit_mat_khau.matKhauMoi
@@ -113,3 +113,4 @@ export default {
 </script>
 
 <style></style>
+
