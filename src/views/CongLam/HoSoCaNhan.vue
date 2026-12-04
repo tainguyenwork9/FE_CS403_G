@@ -1,52 +1,47 @@
 <template>
-  <div class="container py-4 py-lg-5">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+  <div class="container py-4 py-lg-5 mr-enter">
+    <div class="mr-page-header">
       <div>
-        <p class="text-primary fw-semibold mb-1">TÀI KHOẢN CỦA TÔI</p>
-        <h1 class="h2 fw-bold mb-1">Hồ sơ cá nhân</h1>
-        <p class="text-secondary mb-0">Hoàn thiện thông tin để quá trình thuê xe diễn ra nhanh chóng.</p>
+        <p class="mr-page-context">Tài khoản của tôi</p>
+        <h1 class="mr-page-title">Hồ sơ và xác thực giấy tờ</h1>
+        <p class="mr-page-subtitle">Cập nhật thông tin liên hệ, ảnh CCCD và giấy phép lái xe để đặt xe</p>
       </div>
-      <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis px-3 py-2 align-self-start align-self-md-auto">
-        <i class="bi bi-clock me-1"></i>
-        {{ trangThai }}
-      </span>
+      <span class="mr-status" :class="statusDotClass">{{ trangThai }}</span>
     </div>
 
-    <div v-if="isLoading" class="card border shadow-sm rounded-4 p-5 text-center">
-      <span class="spinner-border text-primary mx-auto mb-3"></span>
-      <p class="text-secondary mb-0">Đang tải thông tin hồ sơ...</p>
+    <div v-if="isLoading" class="card p-5 text-center">
+      <span class="spinner-border spinner-border-sm text-secondary mx-auto mb-2"></span>
+      <p class="text-secondary small mb-0">Đang tải thông tin hồ sơ</p>
     </div>
 
     <form v-else v-on:submit.prevent="editHoSo">
       <div class="row g-4">
         <div class="col-12 col-lg-7">
-          <div class="card border-top border-0 border-4 border-primary shadow-sm rounded-4 h-100">
-            <div class="card-header bg-white py-3">
-              <h5 class="card-title mb-0 fw-bold">
-                <i class="bi bi-person-vcard text-primary me-2"></i>Thông tin cá nhân
-              </h5>
+          <div class="card h-100">
+            <div class="card-header">
+              <h2 class="h6 mb-0">Thông tin cá nhân</h2>
             </div>
             <div class="card-body p-4">
               <div class="row g-3">
                 <div class="col-12">
-                  <label class="form-label fw-bold">Họ và tên</label>
-                  <input v-model="edit_ho_so.hoTen" type="text" class="form-control" placeholder="Nguyễn Văn A" required />
+                  <label class="form-label">Họ và tên</label>
+                  <input v-model="edit_ho_so.hoTen" type="text" class="form-control" placeholder="Họ và tên" required />
                 </div>
                 <div class="col-12 col-md-6">
-                  <label class="form-label fw-bold">Ngày sinh</label>
+                  <label class="form-label">Ngày sinh</label>
                   <input v-model="edit_ho_so.ngaySinh" type="date" class="form-control" required />
                 </div>
                 <div class="col-12 col-md-6">
-                  <label class="form-label fw-bold">Số điện thoại</label>
+                  <label class="form-label">Số điện thoại</label>
                   <input v-model="edit_ho_so.soDienThoai" type="tel" class="form-control" placeholder="09xxxxxxxx" required />
                 </div>
                 <div class="col-12">
-                  <label class="form-label fw-bold">Email</label>
-                  <input v-model="edit_ho_so.email" type="email" class="form-control" placeholder="you@example.com" required />
+                  <label class="form-label">Email</label>
+                  <input v-model="edit_ho_so.email" type="email" class="form-control" placeholder="email@domain.vn" required />
                 </div>
                 <div class="col-12">
-                  <label class="form-label fw-bold">Địa chỉ</label>
-                  <textarea v-model="edit_ho_so.diaChi" class="form-control" rows="3" placeholder="Nhập địa chỉ liên hệ" required></textarea>
+                  <label class="form-label">Địa chỉ</label>
+                  <textarea v-model="edit_ho_so.diaChi" class="form-control" rows="3" placeholder="Địa chỉ liên hệ" required></textarea>
                 </div>
               </div>
             </div>
@@ -54,16 +49,14 @@
         </div>
 
         <div class="col-12 col-lg-5">
-          <div class="card border-top border-0 border-4 border-primary shadow-sm rounded-4 h-100">
-            <div class="card-header bg-white py-3">
-              <h5 class="card-title mb-0 fw-bold">
-                <i class="bi bi-shield-check text-primary me-2"></i>Xác thực danh tính
-              </h5>
+          <div class="card h-100">
+            <div class="card-header">
+              <h2 class="h6 mb-0">Giấy tờ xác thực</h2>
             </div>
             <div class="card-body p-4">
               <div class="mb-3">
-                <label class="form-label fw-bold">Số CCCD</label>
-                <input v-model="edit_ho_so.soCCCD" type="text" class="form-control" placeholder="Nhập 12 số CCCD" inputmode="numeric" />
+                <label class="form-label">Số CCCD</label>
+                <input v-model="edit_ho_so.soCCCD" type="text" class="form-control mr-mono" placeholder="12 chữ số CCCD" inputmode="numeric" />
               </div>
 
               <div class="row g-3 mb-3">
@@ -86,8 +79,8 @@
               </div>
 
               <div class="mb-3">
-                <label class="form-label fw-bold">Số giấy phép lái xe</label>
-                <input v-model="edit_ho_so.soGPLX" type="text" class="form-control" placeholder="Nhập số GPLX" />
+                <label class="form-label">Số giấy phép lái xe</label>
+                <input v-model="edit_ho_so.soGPLX" type="text" class="form-control mr-mono" placeholder="Số GPLX" />
               </div>
 
               <FileUploadField
@@ -98,8 +91,7 @@
               />
 
               <p class="small text-secondary mt-3 mb-0">
-                <i class="bi bi-info-circle me-1"></i>
-                Chấp nhận ảnh JPG, PNG, dung lượng tối đa 5MB.
+                Hỗ trợ ảnh JPG hoặc PNG, dung lượng tối đa 2MB mỗi tệp.
               </p>
             </div>
           </div>
@@ -107,13 +99,12 @@
       </div>
 
       <div class="d-flex flex-column flex-sm-row justify-content-end gap-2 mt-4">
-        <button type="button" class="btn btn-outline-secondary px-4" v-on:click="getHoSo()">
+        <button type="button" class="btn btn-outline-secondary" v-on:click="getHoSo()">
           Hủy thay đổi
         </button>
-        <button type="submit" class="btn btn-primary px-4 fw-semibold shadow-sm" :disabled="isSubmitting">
+        <button type="submit" class="btn btn-primary" :disabled="isSubmitting">
           <span v-if="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
-          <i v-else class="bi bi-check2 me-2"></i>
-          {{ isSubmitting ? 'Đang lưu...' : 'Lưu hồ sơ' }}
+          {{ isSubmitting ? 'Đang lưu' : 'Lưu hồ sơ' }}
         </button>
       </div>
 
@@ -159,6 +150,14 @@ export default {
   created() {
     this.getHoSo()
   },
+  computed: {
+    statusDotClass() {
+      if (this.trangThai === 'Đã duyệt') return 'mr-status--ok'
+      if (this.trangThai === 'Từ chối') return 'mr-status--err'
+      if (this.trangThai === 'Chờ duyệt') return 'mr-status--warn'
+      return 'mr-status--muted'
+    }
+  },
   methods: {
     getHoSo() {
       this.isLoading = true
@@ -172,7 +171,7 @@ export default {
           }
         })
         .then((response) => {
-          if (response.data.status == 1) {
+          if (Boolean(response.data?.status)) {
             const profile = response.data.data || {}
             const customer = profile.khachHang || {}
             const documents = profile.hoSoXacThuc || {}
@@ -190,7 +189,7 @@ export default {
             this.previewGPLX = documents.anhGPLX || ''
           } else {
             this.toastType = 'error'
-            this.toastMessage = response.data.message || 'Không thể tải hồ sơ.'
+            this.toastMessage = response.data?.message || 'Không thể tải hồ sơ.'
           }
         })
         .catch((error) => {
@@ -238,9 +237,9 @@ export default {
           { headers: authHeaders }
         )
         .then((response) => {
-          if (response.data.status != 1) {
+          if (!Boolean(response.data?.status)) {
             this.toastType = 'error'
-            this.toastMessage = response.data.message || 'Không thể lưu thông tin cá nhân.'
+            this.toastMessage = response.data?.message || 'Không thể lưu thông tin cá nhân.'
             return null
           }
 
@@ -265,13 +264,13 @@ export default {
         })
         .then((docResponse) => {
           if (!docResponse) return
-          if (docResponse.data.status == 1) {
+          if (Boolean(docResponse.data?.status)) {
             this.trangThai = 'Chờ duyệt'
             this.toastType = 'success'
-            this.toastMessage = 'Hồ sơ đã được cập nhật và đang chờ kiểm tra.'
+            this.toastMessage = 'Hồ sơ đã được cập nhật và đang chờ nhân viên duyệt.'
           } else {
             this.toastType = 'error'
-            this.toastMessage = docResponse.data.message || 'Không thể tải lên giấy tờ.'
+            this.toastMessage = docResponse.data?.message || 'Không thể tải lên giấy tờ.'
           }
         })
         .catch((error) => {

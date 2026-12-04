@@ -1,55 +1,53 @@
 <template>
-  <div class="container py-4 py-lg-5">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+  <div class="container py-4 py-lg-5 mr-enter">
+    <div class="mr-page-header">
       <div>
-        <p class="text-primary fw-semibold mb-1">QUẢN TRỊ NHÂN SỰ</p>
-        <h1 class="h2 fw-bold mb-1">Quản lý &amp; Phân quyền nhân viên</h1>
-        <p class="text-secondary mb-0">
-          Thêm mới tài khoản nhân viên vận hành, đặt lại mật khẩu, khóa/mở khóa và phân quyền vai trò nội bộ.
-        </p>
+        <p class="mr-page-context">Quản trị nhân sự</p>
+        <h1 class="mr-page-title">Quản lý và phân quyền nhân viên</h1>
+        <p class="mr-page-subtitle">Thêm tài khoản vận hành, đặt lại mật khẩu, khóa mở và phân quyền vai trò</p>
       </div>
       <div class="d-flex gap-2">
-        <button type="button" class="btn btn-outline-primary shadow-sm" :disabled="isLoading" v-on:click="getStaff()">
+        <button type="button" class="btn btn-outline-secondary" :disabled="isLoading" v-on:click="getStaff()">
           <span v-if="isLoading" class="spinner-border spinner-border-sm me-2"></span>
-          <i v-else class="bi bi-arrow-clockwise me-2"></i>
+          <i v-else class="bi bi-arrow-clockwise me-1"></i>
           Làm mới
         </button>
-        <button type="button" class="btn btn-primary fw-semibold shadow-sm" v-on:click="moModalThem()">
-          <i class="bi bi-person-plus me-1"></i>Thêm nhân viên
+        <button type="button" class="btn btn-primary" v-on:click="moModalThem()">
+          Thêm nhân viên
         </button>
       </div>
     </div>
 
-    <!-- 5 Thẻ thống kê nhanh -->
+    <!-- 5 thẻ số liệu -->
     <div class="row g-3 mb-4">
       <div class="col-6 col-md-4 col-lg">
-        <div class="card border shadow-sm rounded-4 p-3 h-100">
-          <span class="small text-secondary d-block mb-1">Tổng nhân sự</span>
-          <strong class="fs-2 fw-bold text-dark">{{ summary.total }}</strong>
+        <div class="mr-stat-card">
+          <span class="mr-stat-label">Tổng nhân sự</span>
+          <strong class="mr-stat-value">{{ summary.total }}</strong>
         </div>
       </div>
       <div class="col-6 col-md-4 col-lg">
-        <div class="card border shadow-sm rounded-4 p-3 h-100">
-          <span class="small text-secondary d-block mb-1">Nhân viên vận hành</span>
-          <strong class="fs-2 fw-bold text-primary">{{ summary.nhan_vien }}</strong>
+        <div class="mr-stat-card">
+          <span class="mr-stat-label">Nhân viên</span>
+          <strong class="mr-stat-value">{{ summary.nhan_vien }}</strong>
         </div>
       </div>
       <div class="col-6 col-md-4 col-lg">
-        <div class="card border shadow-sm rounded-4 p-3 h-100">
-          <span class="small text-secondary d-block mb-1">Quản trị viên</span>
-          <strong class="fs-2 fw-bold text-info">{{ summary.admin }}</strong>
+        <div class="mr-stat-card">
+          <span class="mr-stat-label">Quản trị viên</span>
+          <strong class="mr-stat-value">{{ summary.admin }}</strong>
         </div>
       </div>
       <div class="col-6 col-md-6 col-lg">
-        <div class="card border shadow-sm rounded-4 p-3 h-100">
-          <span class="small text-secondary d-block mb-1">Đang hoạt động</span>
-          <strong class="fs-2 fw-bold text-success">{{ summary.active }}</strong>
+        <div class="mr-stat-card">
+          <span class="mr-stat-label">Hoạt động</span>
+          <strong class="mr-stat-value">{{ summary.active }}</strong>
         </div>
       </div>
       <div class="col-6 col-md-6 col-lg">
-        <div class="card border shadow-sm rounded-4 p-3 h-100">
-          <span class="small text-secondary d-block mb-1">Đang bị khóa</span>
-          <strong class="fs-2 fw-bold text-danger">{{ summary.locked }}</strong>
+        <div class="mr-stat-card">
+          <span class="mr-stat-label">Bị khóa</span>
+          <strong class="mr-stat-value">{{ summary.locked }}</strong>
         </div>
       </div>
     </div>
@@ -57,7 +55,7 @@
     <!-- Thông báo -->
     <div
       v-if="toastMessage"
-      class="alert rounded-4 mb-4 d-flex justify-content-between align-items-center shadow-sm"
+      class="alert mb-4 d-flex justify-content-between align-items-center"
       :class="toastType === 'success' ? 'alert-success' : 'alert-danger'"
       role="status"
     >
@@ -65,20 +63,15 @@
       <button type="button" class="btn-close" v-on:click="toastMessage = ''"></button>
     </div>
 
-    <!-- Card Bảng nhân viên -->
-    <div class="card border-top border-0 border-4 border-primary shadow-sm rounded-4">
-      <div class="card-header bg-white py-3">
+    <!-- Bảng nhân viên -->
+    <div class="card">
+      <div class="card-header">
         <form class="row g-2 align-items-center" v-on:submit.prevent="timKiem()">
           <div class="col-12 col-lg-5">
             <div class="input-group">
-              <span class="input-group-text bg-light"><i class="bi bi-search text-secondary"></i></span>
-              <input
-                v-model="tuKhoa"
-                type="search"
-                class="form-control"
-                placeholder="Tìm mã TK, tên đăng nhập, họ tên, SĐT, email..."
-              />
-              <button type="submit" class="btn btn-primary" :disabled="isLoading">Tìm</button>
+              <span class="input-group-text"><i class="bi bi-search"></i></span>
+              <input v-model="tuKhoa" type="search" class="form-control" placeholder="Tìm tài khoản, họ tên, SĐT, email" />
+              <button type="submit" class="btn btn-ink" :disabled="isLoading">Tìm</button>
             </div>
           </div>
           <div class="col-6 col-lg-3">
@@ -98,83 +91,73 @@
         </form>
       </div>
 
-      <div class="card-body">
+      <div class="card-body p-0">
         <div v-if="isLoading" class="text-center py-5">
-          <span class="spinner-border text-primary mb-2"></span>
-          <p class="text-secondary mb-0">Đang tải danh sách nhân viên...</p>
+          <span class="spinner-border spinner-border-sm text-secondary mb-2"></span>
+          <p class="text-secondary small mb-0">Đang tải danh sách nhân viên</p>
         </div>
 
         <div v-else-if="listStaff.length" class="table-responsive">
-          <table class="table table-bordered table-striped table-hover align-middle mb-0">
-            <thead class="text-center text-nowrap table-light">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
               <tr>
                 <th>Tài khoản</th>
-                <th>Họ tên &amp; Liên hệ</th>
+                <th>Họ tên và liên hệ</th>
                 <th>Vai trò</th>
                 <th>Trạng thái</th>
                 <th>Ngày tạo</th>
-                <th>Thao tác</th>
+                <th class="text-end">Thao tác</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="item in listStaff" :key="item.maTaiKhoan">
                 <td class="small">
-                  <div class="fw-bold text-primary">
-                    #{{ item.maTaiKhoan }} · {{ item.tenDangNhap }}
-                    <span v-if="laChinhMinh(item)" class="badge bg-primary ms-1">Bạn</span>
-                  </div>
+                  <span class="fw-medium mr-mono text-dark">#{{ item.maTaiKhoan }} · {{ item.tenDangNhap }}</span>
+                  <span v-if="laChinhMinh(item)" class="mr-plate ms-2">Bạn</span>
                 </td>
                 <td class="small">
-                  <div class="fw-semibold text-dark">{{ item.hoTen || 'Chưa cập nhật' }}</div>
+                  <div class="fw-medium text-dark">{{ item.hoTen || 'Chưa cập nhật' }}</div>
                   <div class="text-secondary">
-                    <span v-if="item.soDienThoai">{{ item.soDienThoai }}</span>
+                    <span v-if="item.soDienThoai" class="mr-mono">{{ item.soDienThoai }}</span>
                     <span v-if="item.email"> · {{ item.email }}</span>
                   </div>
                 </td>
-                <td class="text-center text-nowrap">
-                  <span
-                    class="badge rounded-pill px-3 py-2"
-                    :class="item.vaiTro === 'admin' ? 'bg-info-subtle text-info-emphasis' : 'bg-primary-subtle text-primary-emphasis'"
-                  >
-                    {{ item.vaiTro_label || (item.vaiTro === 'admin' ? 'Quản trị viên' : 'Nhân viên vận hành') }}
-                  </span>
+                <td class="text-nowrap">
+                  <span class="mr-plate">{{ item.vaiTro === 'admin' ? 'Admin' : 'Nhân viên' }}</span>
                 </td>
-                <td class="text-center text-nowrap">
-                  <span
-                    class="badge rounded-pill px-3 py-2"
-                    :class="item.trangThai ? 'bg-success-subtle text-success-emphasis' : 'bg-danger-subtle text-danger-emphasis'"
-                  >
+                <td class="text-nowrap">
+                  <span class="mr-status" :class="item.trangThai ? 'mr-status--ok' : 'mr-status--err'">
                     {{ item.trangThai ? 'Hoạt động' : 'Bị khóa' }}
                   </span>
                 </td>
-                <td class="text-center small text-nowrap">{{ dinhDangNgay(item.created_at) }}</td>
-                <td class="text-center text-nowrap">
+                <td class="small mr-mono text-secondary text-nowrap">{{ dinhDangNgay(item.created_at) }}</td>
+                <td class="text-end text-nowrap">
                   <button
                     type="button"
-                    class="btn btn-warning btn-sm me-1 shadow-sm"
-                    title="Sửa thông tin & đặt lại mật khẩu"
+                    class="btn btn-outline-secondary btn-sm me-1"
+                    title="Sửa thông tin và đặt lại mật khẩu"
                     v-on:click="moModalSua(item)"
                   >
-                    <i class="bi bi-pencil-square"></i>
+                    <i class="bi bi-pencil"></i>
                   </button>
                   <button
                     type="button"
-                    class="btn btn-outline-info btn-sm me-1 shadow-sm"
-                    title="Phân quyền (nhan_vien / admin)"
+                    class="btn btn-outline-secondary btn-sm me-1"
+                    title="Phân quyền vai trò"
                     :disabled="laChinhMinh(item) || isSubmitting"
                     v-on:click="moModalPhanQuyen(item)"
                   >
-                    <i class="bi bi-shield-lock"></i>
+                    <i class="bi bi-shield"></i>
                   </button>
                   <button
                     type="button"
-                    class="btn btn-sm shadow-sm"
-                    :class="item.trangThai ? 'btn-outline-danger' : 'btn-outline-success'"
+                    class="btn btn-sm"
+                    :class="item.trangThai ? 'btn-outline-danger' : 'btn-outline-secondary'"
                     :title="laChinhMinh(item) ? 'Không thể tự khóa tài khoản của chính mình' : (item.trangThai ? 'Khóa tài khoản' : 'Mở khóa tài khoản')"
                     :disabled="laChinhMinh(item) || isSubmitting"
                     v-on:click="changeStatus(item)"
                   >
-                    <i :class="item.trangThai ? 'bi bi-lock-fill' : 'bi bi-unlock-fill'"></i>
+                    <i :class="item.trangThai ? 'bi bi-lock' : 'bi bi-unlock'"></i>
                   </button>
                 </td>
               </tr>
@@ -182,15 +165,14 @@
           </table>
         </div>
 
-        <div v-else class="text-center py-5 text-secondary">
-          <i class="bi bi-person-badge fs-1 d-block mb-2"></i>
+        <div v-else class="text-center py-5 text-secondary small">
           Không tìm thấy nhân viên nào phù hợp.
         </div>
       </div>
 
-      <div v-if="pagination.last_page > 1" class="card-footer bg-light d-flex justify-content-between align-items-center">
-        <span class="small text-secondary">
-          Trang <strong>{{ pagination.current_page }}</strong> / {{ pagination.last_page }} (Tổng {{ pagination.total }} nhân sự)
+      <div v-if="pagination.last_page > 1" class="card-footer d-flex justify-content-between align-items-center">
+        <span class="small text-secondary mr-mono">
+          Trang {{ pagination.current_page }} / {{ pagination.last_page }} · {{ pagination.total }} nhân sự
         </span>
         <div class="d-flex gap-2">
           <button
@@ -218,71 +200,54 @@
       <div class="modal-dialog modal-lg">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title fw-bold">
-              <i class="bi bi-person-plus text-primary me-2"></i>Thêm mới nhân viên nội bộ
-            </h5>
+            <h5 class="modal-title">Thêm nhân viên mới</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <form v-on:submit.prevent="themStaff()">
             <div class="modal-body">
-              <div v-if="modalError" class="alert alert-danger small rounded-3">{{ modalError }}</div>
+              <div v-if="modalError" class="alert alert-danger small">{{ modalError }}</div>
 
               <div class="row g-3">
                 <div class="col-12 col-md-4">
-                  <label class="form-label fw-bold small">Tên đăng nhập <span class="text-danger">*</span></label>
-                  <input
-                    v-model="them_staff.tenDangNhap"
-                    type="text"
-                    class="form-control"
-                    minlength="4"
-                    placeholder="VD: nhanvien03"
-                    required
-                  />
-                  <div class="form-text">Tối thiểu 4 ký tự, không chứa khoảng trắng.</div>
+                  <label class="form-label">Tên đăng nhập <span class="text-danger">*</span></label>
+                  <input v-model="them_staff.tenDangNhap" type="text" class="form-control mr-mono" minlength="4" placeholder="nhanvien03" required />
                 </div>
                 <div class="col-12 col-md-4">
-                  <label class="form-label fw-bold small">Mật khẩu <span class="text-danger">*</span></label>
-                  <input
-                    v-model="them_staff.matKhau"
-                    type="password"
-                    class="form-control"
-                    minlength="6"
-                    placeholder="Tối thiểu 6 ký tự"
-                    required
-                  />
+                  <label class="form-label">Mật khẩu <span class="text-danger">*</span></label>
+                  <input v-model="them_staff.matKhau" type="password" class="form-control" minlength="6" placeholder="Tối thiểu 6 ký tự" required />
                 </div>
                 <div class="col-12 col-md-4">
-                  <label class="form-label fw-bold small">Vai trò</label>
+                  <label class="form-label">Vai trò</label>
                   <select v-model="them_staff.vaiTro" class="form-select">
-                    <option value="nhan_vien">Nhân viên vận hành (nhan_vien)</option>
-                    <option value="admin">Quản trị viên (admin)</option>
+                    <option value="nhan_vien">Nhân viên vận hành</option>
+                    <option value="admin">Quản trị viên</option>
                   </select>
                 </div>
                 <div class="col-12 col-md-6">
-                  <label class="form-label fw-bold small">Họ và tên <span class="text-danger">*</span></label>
-                  <input v-model="them_staff.hoTen" type="text" class="form-control" placeholder="Nguyễn Văn Vận Hành" required />
+                  <label class="form-label">Họ và tên <span class="text-danger">*</span></label>
+                  <input v-model="them_staff.hoTen" type="text" class="form-control" placeholder="Họ và tên" required />
                 </div>
                 <div class="col-12 col-md-6">
-                  <label class="form-label fw-bold small">Ngày sinh</label>
+                  <label class="form-label">Ngày sinh</label>
                   <input v-model="them_staff.ngaySinh" type="date" class="form-control" />
                 </div>
                 <div class="col-12 col-md-6">
-                  <label class="form-label fw-bold small">Số điện thoại</label>
-                  <input v-model="them_staff.soDienThoai" type="text" class="form-control" placeholder="0909..." />
+                  <label class="form-label">Số điện thoại</label>
+                  <input v-model="them_staff.soDienThoai" type="text" class="form-control mr-mono" placeholder="0909..." />
                 </div>
                 <div class="col-12 col-md-6">
-                  <label class="form-label fw-bold small">Email</label>
+                  <label class="form-label">Email</label>
                   <input v-model="them_staff.email" type="email" class="form-control" placeholder="nv@motorent.vn" />
                 </div>
                 <div class="col-12">
-                  <label class="form-label fw-bold small">Địa chỉ</label>
-                  <input v-model="them_staff.diaChi" type="text" class="form-control" placeholder="Địa chỉ công tác / nơi ở" />
+                  <label class="form-label">Địa chỉ</label>
+                  <input v-model="them_staff.diaChi" type="text" class="form-control" placeholder="Địa chỉ công tác" />
                 </div>
               </div>
             </div>
             <div class="modal-footer">
-              <button type="button" class="btn btn-secondary px-4 shadow-sm" data-bs-dismiss="modal">Hủy</button>
-              <button type="submit" class="btn btn-primary px-4 fw-semibold shadow-sm" :disabled="isSubmitting">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+              <button type="submit" class="btn btn-primary" :disabled="isSubmitting">
                 <span v-if="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
                 Tạo tài khoản
               </button>
@@ -297,52 +262,43 @@
       <div class="modal-dialog modal-lg">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title fw-bold">
-              <i class="bi bi-pencil-square text-warning me-2"></i>
-              Cập nhật nhân viên #{{ edit_staff.maTaiKhoan }} ({{ edit_staff.tenDangNhap }})
-            </h5>
+            <h5 class="modal-title">Cập nhật nhân viên #{{ edit_staff.maTaiKhoan }}</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <form v-on:submit.prevent="editStaff()">
             <div class="modal-body">
-              <div v-if="modalError" class="alert alert-danger small rounded-3">{{ modalError }}</div>
+              <div v-if="modalError" class="alert alert-danger small">{{ modalError }}</div>
 
               <div class="row g-3">
                 <div class="col-12 col-md-6">
-                  <label class="form-label fw-bold small">Họ và tên <span class="text-danger">*</span></label>
+                  <label class="form-label">Họ và tên <span class="text-danger">*</span></label>
                   <input v-model="edit_staff.hoTen" type="text" class="form-control" required />
                 </div>
                 <div class="col-12 col-md-6">
-                  <label class="form-label fw-bold small">Ngày sinh</label>
+                  <label class="form-label">Ngày sinh</label>
                   <input v-model="edit_staff.ngaySinh" type="date" class="form-control" />
                 </div>
                 <div class="col-12 col-md-6">
-                  <label class="form-label fw-bold small">Số điện thoại</label>
-                  <input v-model="edit_staff.soDienThoai" type="text" class="form-control" />
+                  <label class="form-label">Số điện thoại</label>
+                  <input v-model="edit_staff.soDienThoai" type="text" class="form-control mr-mono" />
                 </div>
                 <div class="col-12 col-md-6">
-                  <label class="form-label fw-bold small">Email</label>
+                  <label class="form-label">Email</label>
                   <input v-model="edit_staff.email" type="email" class="form-control" />
                 </div>
                 <div class="col-12">
-                  <label class="form-label fw-bold small">Địa chỉ</label>
+                  <label class="form-label">Địa chỉ</label>
                   <input v-model="edit_staff.diaChi" type="text" class="form-control" />
                 </div>
-                <div class="col-12 border-top pt-3">
-                  <label class="form-label fw-bold small">Đặt lại mật khẩu mới (để trống nếu không đổi)</label>
-                  <input
-                    v-model="edit_staff.matKhau"
-                    type="password"
-                    class="form-control"
-                    minlength="6"
-                    placeholder="Nhập mật khẩu mới tối thiểu 6 ký tự..."
-                  />
+                <div class="col-12 pt-3" style="border-top: 1px solid var(--hairline);">
+                  <label class="form-label">Đặt lại mật khẩu mới (để trống nếu giữ nguyên)</label>
+                  <input v-model="edit_staff.matKhau" type="password" class="form-control" minlength="6" placeholder="Mật khẩu mới tối thiểu 6 ký tự" />
                 </div>
               </div>
             </div>
             <div class="modal-footer">
-              <button type="button" class="btn btn-secondary px-4 shadow-sm" data-bs-dismiss="modal">Hủy</button>
-              <button type="submit" class="btn btn-primary px-4 fw-semibold shadow-sm" :disabled="isSubmitting">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+              <button type="submit" class="btn btn-primary" :disabled="isSubmitting">
                 <span v-if="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
                 Lưu thay đổi
               </button>
@@ -357,31 +313,28 @@
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title fw-bold">
-              <i class="bi bi-shield-lock text-info me-2"></i>
-              Phân quyền tài khoản {{ role_staff.tenDangNhap }}
-            </h5>
+            <h5 class="modal-title">Phân quyền tài khoản {{ role_staff.tenDangNhap }}</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <form v-on:submit.prevent="capNhatVaiTro()">
             <div class="modal-body">
-              <div v-if="modalError" class="alert alert-danger small rounded-3">{{ modalError }}</div>
+              <div v-if="modalError" class="alert alert-danger small">{{ modalError }}</div>
 
               <p class="small text-secondary mb-3">
-                Nhân sự: <strong>{{ role_staff.hoTen }}</strong> (#{{ role_staff.maTaiKhoan }})
+                Nhân sự: <strong class="text-dark">{{ role_staff.hoTen }}</strong> (#{{ role_staff.maTaiKhoan }})
               </p>
 
               <div class="mb-2">
-                <label class="form-label fw-bold small">Chọn vai trò mới</label>
+                <label class="form-label">Vai trò mới</label>
                 <select v-model="role_staff.vaiTro" class="form-select" required>
-                  <option value="nhan_vien">Nhân viên vận hành (nhan_vien)</option>
-                  <option value="admin">Quản trị viên hệ thống (admin)</option>
+                  <option value="nhan_vien">Nhân viên vận hành</option>
+                  <option value="admin">Quản trị viên hệ thống</option>
                 </select>
               </div>
             </div>
             <div class="modal-footer">
-              <button type="button" class="btn btn-secondary px-4 shadow-sm" data-bs-dismiss="modal">Hủy</button>
-              <button type="submit" class="btn btn-primary px-4 fw-semibold shadow-sm" :disabled="isSubmitting">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+              <button type="submit" class="btn btn-primary" :disabled="isSubmitting">
                 <span v-if="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
                 Cập nhật quyền
               </button>
