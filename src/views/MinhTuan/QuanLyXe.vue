@@ -1,49 +1,47 @@
 <template>
-  <div class="container py-4 py-lg-5">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+  <div class="container py-4 py-lg-5 mr-enter">
+    <div class="mr-page-header">
       <div>
-        <p class="text-primary fw-semibold mb-1">VẬN HÀNH ĐỘI XE</p>
-        <h1 class="h2 fw-bold mb-1">Quản lý xe</h1>
-        <p class="text-secondary mb-0">
-          Thêm mới, cập nhật thông tin, điều chỉnh trạng thái sẵn sàng/bảo trì và theo dõi hiệu suất khai thác đội xe.
-        </p>
+        <p class="mr-page-context">Vận hành đội xe</p>
+        <h1 class="mr-page-title">Quản lý xe</h1>
+        <p class="mr-page-subtitle">Thêm mới, cập nhật thông tin, điều chỉnh trạng thái sẵn sàng hoặc bảo trì</p>
       </div>
       <div class="d-flex gap-2">
-        <button type="button" class="btn btn-outline-primary shadow-sm" :disabled="isLoading" v-on:click="getXe()">
+        <button type="button" class="btn btn-outline-secondary" :disabled="isLoading" v-on:click="getXe()">
           <span v-if="isLoading" class="spinner-border spinner-border-sm me-2"></span>
-          <i v-else class="bi bi-arrow-clockwise me-2"></i>
+          <i v-else class="bi bi-arrow-clockwise me-1"></i>
           Làm mới
         </button>
-        <button type="button" class="btn btn-primary fw-semibold shadow-sm" v-on:click="moModalThemXe()">
-          <i class="bi bi-plus-lg me-1"></i>Thêm xe mới
+        <button type="button" class="btn btn-primary" v-on:click="moModalThemXe()">
+          Thêm xe mới
         </button>
       </div>
     </div>
 
-    <!-- 4 Thẻ thống kê trạng thái đội xe -->
+    <!-- 4 thẻ thống kê trạng thái -->
     <div class="row g-3 mb-4">
       <div class="col-6 col-lg-3">
-        <div class="card border shadow-sm rounded-4 p-3 h-100">
-          <span class="small text-secondary d-block mb-1">Tổng đội xe</span>
-          <strong class="fs-2 fw-bold text-dark">{{ summary.total }}</strong>
+        <div class="mr-stat-card">
+          <span class="mr-stat-label">Tổng đội xe</span>
+          <strong class="mr-stat-value">{{ summary.total }}</strong>
         </div>
       </div>
       <div class="col-6 col-lg-3">
-        <div class="card border shadow-sm rounded-4 p-3 h-100">
-          <span class="small text-secondary d-block mb-1">Sẵn sàng cho thuê</span>
-          <strong class="fs-2 fw-bold text-success">{{ summary.san_sang }}</strong>
+        <div class="mr-stat-card">
+          <span class="mr-stat-label">Sẵn sàng</span>
+          <strong class="mr-stat-value">{{ summary.san_sang }}</strong>
         </div>
       </div>
       <div class="col-6 col-lg-3">
-        <div class="card border shadow-sm rounded-4 p-3 h-100">
-          <span class="small text-secondary d-block mb-1">Đang cho thuê</span>
-          <strong class="fs-2 fw-bold text-info">{{ summary.dang_thue }}</strong>
+        <div class="mr-stat-card">
+          <span class="mr-stat-label">Đang thuê</span>
+          <strong class="mr-stat-value">{{ summary.dang_thue }}</strong>
         </div>
       </div>
       <div class="col-6 col-lg-3">
-        <div class="card border shadow-sm rounded-4 p-3 h-100">
-          <span class="small text-secondary d-block mb-1">Đang bảo trì</span>
-          <strong class="fs-2 fw-bold text-warning">{{ summary.bao_tri }}</strong>
+        <div class="mr-stat-card">
+          <span class="mr-stat-label">Đang bảo trì</span>
+          <strong class="mr-stat-value">{{ summary.bao_tri }}</strong>
         </div>
       </div>
     </div>
@@ -51,42 +49,34 @@
     <!-- Thông báo chung -->
     <div
       v-if="toastMessage"
-      class="alert rounded-4 mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 shadow-sm"
+      class="alert mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2"
       :class="toastAlertClass"
       role="alert"
     >
-      <div>
-        <i :class="toastType === 'success' ? 'bi bi-check-circle me-2' : 'bi bi-exclamation-triangle me-2'"></i>
-        <span>{{ toastMessage }}</span>
-      </div>
+      <span>{{ toastMessage }}</span>
       <div class="d-flex align-items-center gap-2">
         <button
           v-if="suggestedMaintenanceVehicle"
           type="button"
-          class="btn btn-sm btn-warning fw-semibold text-nowrap"
+          class="btn btn-sm btn-ink text-nowrap"
           :disabled="isSubmitting"
           v-on:click="changeStatus(suggestedMaintenanceVehicle, 'bao_tri')"
         >
-          <i class="bi bi-tools me-1"></i>Chuyển sang Bảo trì ngay
+          Chuyển sang bảo trì
         </button>
         <button type="button" class="btn-close" v-on:click="dongThongBao()"></button>
       </div>
     </div>
 
     <!-- Bảng danh sách đội xe -->
-    <div class="card border-top border-0 border-4 border-primary shadow-sm rounded-4">
-      <div class="card-header bg-white py-3">
+    <div class="card">
+      <div class="card-header">
         <form class="row g-3 align-items-center" v-on:submit.prevent="getXe()">
           <div class="col-12 col-lg-4">
             <div class="input-group">
-              <span class="input-group-text bg-light"><i class="bi bi-search text-secondary"></i></span>
-              <input
-                v-model="tuKhoa"
-                type="search"
-                class="form-control"
-                placeholder="Tìm tên xe, biển số, hãng xe..."
-              />
-              <button type="submit" class="btn btn-primary" :disabled="isLoading">Tìm</button>
+              <span class="input-group-text"><i class="bi bi-search"></i></span>
+              <input v-model="tuKhoa" type="search" class="form-control" placeholder="Tìm tên xe, biển số, hãng" />
+              <button type="submit" class="btn btn-ink" :disabled="isLoading">Tìm</button>
             </div>
           </div>
           <div class="col-12 col-sm-6 col-lg-3">
@@ -95,14 +85,14 @@
               <option v-for="loai in danhSachLoaiXe" :key="loai" :value="loai">{{ loai }}</option>
             </select>
           </div>
-          <div class="col-12 col-sm-6 col-lg-5">
-            <div class="d-flex flex-wrap justify-content-lg-end gap-2">
+          <div class="col-12 col-sm-6 col-lg-5 d-flex justify-content-lg-end">
+            <div class="mr-filter-group">
               <button
                 v-for="tab in cacTabTinhTrang"
                 :key="tab.value"
                 type="button"
-                class="btn btn-sm rounded-pill px-3"
-                :class="boLocTinhTrang === tab.value ? 'btn-primary fw-semibold' : 'btn-outline-secondary'"
+                class="mr-filter-btn"
+                :class="{ 'is-active': boLocTinhTrang === tab.value }"
                 v-on:click="chonBoLocTinhTrang(tab.value)"
               >
                 {{ tab.label }}
@@ -112,73 +102,72 @@
         </form>
       </div>
 
-      <div class="card-body">
+      <div class="card-body p-0">
         <div v-if="isLoading" class="text-center py-5">
-          <span class="spinner-border text-primary mb-2"></span>
-          <p class="text-secondary mb-0">Đang tải danh sách đội xe...</p>
+          <span class="spinner-border spinner-border-sm text-secondary mb-2"></span>
+          <p class="text-secondary small mb-0">Đang tải danh sách đội xe</p>
         </div>
 
         <div v-else-if="listXe.length" class="table-responsive">
-          <table class="table table-bordered table-striped table-hover align-middle mb-0">
-            <thead class="text-center text-nowrap table-light">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
               <tr>
                 <th>Mã xe</th>
-                <th>Hình ảnh</th>
+                <th>Ảnh</th>
                 <th>Thông tin xe</th>
-                <th>Biển số &amp; Chi tiết</th>
-                <th>Giá thuê / ngày</th>
-                <th>Khai thác</th>
+                <th>Biển số</th>
+                <th class="text-end">Giá thuê / ngày</th>
+                <th class="text-end">Lượt thuê</th>
                 <th>Tình trạng</th>
-                <th>Thao tác</th>
+                <th class="text-end">Thao tác</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="value in listXe" :key="value.maXe">
-                <td class="text-center fw-bold text-primary text-nowrap">{{ value.maXe }}</td>
-                <td class="text-center" style="width: 100px;">
+                <td class="mr-mono fw-medium text-nowrap">{{ value.maXe }}</td>
+                <td style="width: 88px;">
                   <img
                     v-if="value.hinhAnh"
                     :src="value.hinhAnh"
                     :alt="value.tenXe"
-                    class="rounded border bg-light p-1"
-                    style="width: 84px; height: 60px; object-fit: contain;"
+                    class="rounded-2 bg-light p-1"
+                    style="width: 72px; height: 52px; object-fit: contain; border: 1px solid var(--hairline);"
                   />
                   <div
                     v-else
-                    class="rounded border bg-light d-inline-flex align-items-center justify-content-center text-secondary"
-                    style="width: 84px; height: 60px;"
+                    class="rounded-2 bg-light d-inline-flex align-items-center justify-content-center text-secondary"
+                    style="width: 72px; height: 52px; border: 1px solid var(--hairline);"
                   >
-                    <i class="bi bi-bicycle fs-4"></i>
+                    <i class="bi bi-bicycle"></i>
                   </div>
                 </td>
                 <td>
-                  <div class="fw-bold text-dark">{{ value.tenXe }}</div>
-                  <div class="small text-secondary">{{ value.hangXe }} · {{ value.loaiXe }}</div>
+                  <div class="fw-medium text-dark">{{ value.tenXe }}</div>
+                  <div class="small text-secondary">{{ value.hangXe }} · {{ value.loaiXe }} · {{ value.mauSac }} · {{ value.namSanXuat }}</div>
                 </td>
-                <td class="small">
-                  <div class="fw-semibold font-monospace">{{ value.bienSo }}</div>
-                  <div class="text-secondary">Màu: {{ value.mauSac }} · SX: {{ value.namSanXuat }}</div>
+                <td>
+                  <span class="mr-plate">{{ value.bienSo }}</span>
                 </td>
-                <td class="text-end text-nowrap">
-                  <strong class="text-primary">{{ dinhDangTien(value.giaThue) }}đ</strong>
+                <td class="text-end mr-mono fw-medium text-nowrap">
+                  {{ dinhDangTien(value.giaThue) }}đ
                 </td>
-                <td class="text-center small text-nowrap">
-                  <div>Hoàn thành: <strong>{{ value.tong_luot_thue || 0 }}</strong></div>
-                  <div v-if="value.so_don_dang_hoat_dong > 0" class="text-info fw-semibold">
-                    Đơn mở: {{ value.so_don_dang_hoat_dong }}
+                <td class="text-end small mr-mono text-nowrap">
+                  <div>{{ value.tong_luot_thue || 0 }} xong</div>
+                  <div v-if="value.so_don_dang_hoat_dong > 0" class="text-primary">
+                    {{ value.so_don_dang_hoat_dong }} đang mở
                   </div>
                 </td>
-                <td class="text-center text-nowrap">
-                  <span class="badge rounded-pill px-3 py-2" :class="layBadgeTinhTrang(value.tinhTrang)">
+                <td class="text-nowrap">
+                  <span class="mr-status" :class="layStatusClass(value.tinhTrang)">
                     {{ value.tinhTrang_label || dinhDangTinhTrang(value.tinhTrang) }}
                   </span>
                 </td>
-                <td class="text-center text-nowrap">
+                <td class="text-end text-nowrap">
                   <button
                     v-if="value.tinhTrang === 'san_sang'"
                     type="button"
-                    class="btn btn-outline-warning btn-sm me-1 shadow-sm"
-                    title="Chuyển sang Bảo trì"
+                    class="btn btn-outline-secondary btn-sm me-1"
+                    title="Chuyển sang bảo trì"
                     :disabled="isSubmitting"
                     v-on:click="changeStatus(value, 'bao_tri')"
                   >
@@ -187,18 +176,18 @@
                   <button
                     v-else-if="value.tinhTrang === 'bao_tri'"
                     type="button"
-                    class="btn btn-outline-success btn-sm me-1 shadow-sm"
-                    title="Chuyển về Sẵn sàng"
+                    class="btn btn-outline-secondary btn-sm me-1"
+                    title="Chuyển về sẵn sàng"
                     :disabled="isSubmitting"
                     v-on:click="changeStatus(value, 'san_sang')"
                   >
-                    <i class="bi bi-check-circle"></i>
+                    <i class="bi bi-check2"></i>
                   </button>
                   <button
                     v-else
                     type="button"
                     class="btn btn-outline-secondary btn-sm me-1"
-                    title="Trạng thái Đang thuê được hệ thống tự đồng bộ theo đơn thuê"
+                    title="Đang thuê được hệ thống tự đồng bộ theo đơn"
                     disabled
                   >
                     <i class="bi bi-lock"></i>
@@ -206,15 +195,15 @@
 
                   <button
                     type="button"
-                    class="btn btn-warning btn-sm me-1 shadow-sm"
+                    class="btn btn-outline-secondary btn-sm me-1"
                     title="Cập nhật thông tin xe"
                     v-on:click="moModalSuaXe(value)"
                   >
-                    <i class="bi bi-pencil-square"></i>
+                    <i class="bi bi-pencil"></i>
                   </button>
                   <button
                     type="button"
-                    class="btn btn-danger btn-sm shadow-sm"
+                    class="btn btn-outline-danger btn-sm"
                     title="Xóa xe"
                     v-on:click="moModalXoaXe(value)"
                   >
@@ -226,9 +215,8 @@
           </table>
         </div>
 
-        <div v-else class="text-center py-5 text-secondary">
-          <i class="bi bi-bicycle fs-1 d-block mb-2"></i>
-          Không tìm thấy xe nào phù hợp với bộ lọc hiện tại.
+        <div v-else class="text-center py-5 text-secondary small">
+          Không có xe phù hợp với bộ lọc hiện tại.
         </div>
       </div>
     </div>
@@ -238,30 +226,28 @@
       <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title fw-bold">
-              <i class="bi bi-plus-circle text-primary me-2"></i>Thêm xe mới vào hệ thống
-            </h5>
+            <h5 class="modal-title">Thêm xe mới</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <form v-on:submit.prevent="themXe()">
             <div class="modal-body">
-              <div v-if="modalError" class="alert alert-danger small rounded-3">{{ modalError }}</div>
+              <div v-if="modalError" class="alert alert-danger small">{{ modalError }}</div>
 
               <div class="row g-3">
                 <div class="col-12 col-md-6">
-                  <label class="form-label fw-bold small">Tên xe <span class="text-danger">*</span></label>
-                  <input v-model="them_xe.tenXe" type="text" class="form-control" placeholder="VD: Honda Air Blade 160" required />
+                  <label class="form-label">Tên xe <span class="text-danger">*</span></label>
+                  <input v-model="them_xe.tenXe" type="text" class="form-control" placeholder="Honda Air Blade 160" required />
                 </div>
                 <div class="col-12 col-md-6">
-                  <label class="form-label fw-bold small">Hãng xe <span class="text-danger">*</span></label>
-                  <input v-model="them_xe.hangXe" type="text" class="form-control" placeholder="VD: Honda, Yamaha, VinFast..." required />
+                  <label class="form-label">Hãng xe <span class="text-danger">*</span></label>
+                  <input v-model="them_xe.hangXe" type="text" class="form-control" placeholder="Honda" required />
                 </div>
                 <div class="col-12 col-md-4">
-                  <label class="form-label fw-bold small">Biển số <span class="text-danger">*</span></label>
-                  <input v-model="them_xe.bienSo" type="text" class="form-control text-uppercase" placeholder="VD: 43C1-999.99" required />
+                  <label class="form-label">Biển số <span class="text-danger">*</span></label>
+                  <input v-model="them_xe.bienSo" type="text" class="form-control mr-mono text-uppercase" placeholder="43C1-999.99" required />
                 </div>
                 <div class="col-12 col-md-4">
-                  <label class="form-label fw-bold small">Loại xe <span class="text-danger">*</span></label>
+                  <label class="form-label">Loại xe <span class="text-danger">*</span></label>
                   <select v-model="them_xe.loaiXe" class="form-select" required>
                     <option value="Tay ga">Tay ga</option>
                     <option value="Xe số">Xe số</option>
@@ -270,40 +256,38 @@
                   </select>
                 </div>
                 <div class="col-12 col-md-4">
-                  <label class="form-label fw-bold small">Màu sắc <span class="text-danger">*</span></label>
-                  <input v-model="them_xe.mauSac" type="text" class="form-control" placeholder="VD: Đen nhám" required />
+                  <label class="form-label">Màu sắc <span class="text-danger">*</span></label>
+                  <input v-model="them_xe.mauSac" type="text" class="form-control" placeholder="Đen nhám" required />
                 </div>
                 <div class="col-12 col-md-4">
-                  <label class="form-label fw-bold small">Năm sản xuất <span class="text-danger">*</span></label>
-                  <input v-model.number="them_xe.namSanXuat" type="number" class="form-control" min="1990" :max="namToiDa" required />
+                  <label class="form-label">Năm sản xuất <span class="text-danger">*</span></label>
+                  <input v-model.number="them_xe.namSanXuat" type="number" class="form-control mr-mono" min="1990" :max="namToiDa" required />
                 </div>
                 <div class="col-12 col-md-4">
-                  <label class="form-label fw-bold small">Giá thuê / ngày (VNĐ) <span class="text-danger">*</span></label>
-                  <input v-model.number="them_xe.giaThue" type="number" class="form-control" min="1000" step="1000" required />
+                  <label class="form-label">Giá thuê / ngày (VNĐ) <span class="text-danger">*</span></label>
+                  <input v-model.number="them_xe.giaThue" type="number" class="form-control mr-mono" min="1000" step="1000" required />
                 </div>
                 <div class="col-12 col-md-4">
-                  <label class="form-label fw-bold small">Tình trạng ban đầu</label>
+                  <label class="form-label">Tình trạng ban đầu</label>
                   <select v-model="them_xe.tinhTrang" class="form-select">
-                    <option value="san_sang">Sẵn sàng (san_sang)</option>
-                    <option value="bao_tri">Bảo trì (bao_tri)</option>
+                    <option value="san_sang">Sẵn sàng</option>
+                    <option value="bao_tri">Bảo trì</option>
                   </select>
                 </div>
-
                 <div class="col-12">
-                  <label class="form-label fw-bold small">Tải ảnh xe lên (tối đa 4MB)</label>
+                  <label class="form-label">Tải ảnh xe lên (tối đa 4MB)</label>
                   <input ref="addFileInput" type="file" class="form-control" accept="image/*" v-on:change="onChonFileThem" />
-                  <div class="form-text">Hoặc nhập đường dẫn URL ảnh bên dưới nếu không tải file.</div>
                 </div>
                 <div class="col-12">
-                  <label class="form-label fw-bold small">URL hình ảnh (tùy chọn)</label>
+                  <label class="form-label">URL hình ảnh (tùy chọn)</label>
                   <input v-model="them_xe.hinhAnh" type="text" class="form-control" placeholder="https://..." />
                 </div>
                 <div v-if="addPreviewUrl || them_xe.hinhAnh" class="col-12">
-                  <div class="border rounded-3 p-2 bg-light text-center">
+                  <div class="rounded-3 p-2 bg-light text-center" style="border: 1px solid var(--hairline);">
                     <img
                       :src="addPreviewUrl || them_xe.hinhAnh"
                       alt="Xem trước ảnh xe"
-                      class="img-fluid rounded"
+                      class="img-fluid rounded-2"
                       style="max-height: 180px; object-fit: contain;"
                     />
                   </div>
@@ -311,8 +295,8 @@
               </div>
             </div>
             <div class="modal-footer">
-              <button type="button" class="btn btn-secondary px-4 shadow-sm" data-bs-dismiss="modal">Hủy</button>
-              <button type="submit" class="btn btn-primary px-4 shadow-sm" :disabled="isSubmitting">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+              <button type="submit" class="btn btn-primary" :disabled="isSubmitting">
                 <span v-if="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
                 Lưu xe mới
               </button>
@@ -327,30 +311,28 @@
       <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title fw-bold">
-              <i class="bi bi-pencil-square text-warning me-2"></i>Cập nhật xe {{ edit_xe.maXe }}
-            </h5>
+            <h5 class="modal-title">Cập nhật xe {{ edit_xe.maXe }}</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <form v-on:submit.prevent="editXe()">
             <div class="modal-body">
-              <div v-if="modalError" class="alert alert-danger small rounded-3">{{ modalError }}</div>
+              <div v-if="modalError" class="alert alert-danger small">{{ modalError }}</div>
 
               <div class="row g-3">
                 <div class="col-12 col-md-6">
-                  <label class="form-label fw-bold small">Tên xe <span class="text-danger">*</span></label>
+                  <label class="form-label">Tên xe <span class="text-danger">*</span></label>
                   <input v-model="edit_xe.tenXe" type="text" class="form-control" required />
                 </div>
                 <div class="col-12 col-md-6">
-                  <label class="form-label fw-bold small">Hãng xe <span class="text-danger">*</span></label>
+                  <label class="form-label">Hãng xe <span class="text-danger">*</span></label>
                   <input v-model="edit_xe.hangXe" type="text" class="form-control" required />
                 </div>
                 <div class="col-12 col-md-4">
-                  <label class="form-label fw-bold small">Biển số <span class="text-danger">*</span></label>
-                  <input v-model="edit_xe.bienSo" type="text" class="form-control text-uppercase" required />
+                  <label class="form-label">Biển số <span class="text-danger">*</span></label>
+                  <input v-model="edit_xe.bienSo" type="text" class="form-control mr-mono text-uppercase" required />
                 </div>
                 <div class="col-12 col-md-4">
-                  <label class="form-label fw-bold small">Loại xe <span class="text-danger">*</span></label>
+                  <label class="form-label">Loại xe <span class="text-danger">*</span></label>
                   <input v-model="edit_xe.loaiXe" type="text" class="form-control" list="loaiXeSuggestions" required />
                   <datalist id="loaiXeSuggestions">
                     <option value="Tay ga" />
@@ -360,32 +342,31 @@
                   </datalist>
                 </div>
                 <div class="col-12 col-md-4">
-                  <label class="form-label fw-bold small">Màu sắc <span class="text-danger">*</span></label>
+                  <label class="form-label">Màu sắc <span class="text-danger">*</span></label>
                   <input v-model="edit_xe.mauSac" type="text" class="form-control" required />
                 </div>
                 <div class="col-12 col-md-6">
-                  <label class="form-label fw-bold small">Năm sản xuất <span class="text-danger">*</span></label>
-                  <input v-model.number="edit_xe.namSanXuat" type="number" class="form-control" min="1990" :max="namToiDa" required />
+                  <label class="form-label">Năm sản xuất <span class="text-danger">*</span></label>
+                  <input v-model.number="edit_xe.namSanXuat" type="number" class="form-control mr-mono" min="1990" :max="namToiDa" required />
                 </div>
                 <div class="col-12 col-md-6">
-                  <label class="form-label fw-bold small">Giá thuê / ngày (VNĐ) <span class="text-danger">*</span></label>
-                  <input v-model.number="edit_xe.giaThue" type="number" class="form-control" min="1000" step="1000" required />
+                  <label class="form-label">Giá thuê / ngày (VNĐ) <span class="text-danger">*</span></label>
+                  <input v-model.number="edit_xe.giaThue" type="number" class="form-control mr-mono" min="1000" step="1000" required />
                 </div>
-
                 <div class="col-12">
-                  <label class="form-label fw-bold small">Tải ảnh mới lên (tùy chọn, tối đa 4MB)</label>
+                  <label class="form-label">Tải ảnh mới lên (tối đa 4MB)</label>
                   <input ref="editFileInput" type="file" class="form-control" accept="image/*" v-on:change="onChonFileSua" />
                 </div>
                 <div class="col-12">
-                  <label class="form-label fw-bold small">URL hình ảnh</label>
+                  <label class="form-label">URL hình ảnh</label>
                   <input v-model="edit_xe.hinhAnh" type="text" class="form-control" placeholder="https://..." />
                 </div>
                 <div v-if="editPreviewUrl || edit_xe.hinhAnh" class="col-12">
-                  <div class="border rounded-3 p-2 bg-light text-center">
+                  <div class="rounded-3 p-2 bg-light text-center" style="border: 1px solid var(--hairline);">
                     <img
                       :src="editPreviewUrl || edit_xe.hinhAnh"
                       alt="Xem trước ảnh xe"
-                      class="img-fluid rounded"
+                      class="img-fluid rounded-2"
                       style="max-height: 180px; object-fit: contain;"
                     />
                   </div>
@@ -393,10 +374,10 @@
               </div>
             </div>
             <div class="modal-footer">
-              <button type="button" class="btn btn-secondary px-4 shadow-sm" data-bs-dismiss="modal">Hủy</button>
-              <button type="submit" class="btn btn-primary px-4 shadow-sm" :disabled="isSubmitting">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+              <button type="submit" class="btn btn-primary" :disabled="isSubmitting">
                 <span v-if="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
-                Cập nhật xe
+                Lưu thay đổi
               </button>
             </div>
           </form>
@@ -408,23 +389,22 @@
     <div ref="deleteModalEl" class="modal fade" id="deleteVehicleModal" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog">
         <div class="modal-content">
-          <div class="modal-header bg-danger text-white">
-            <h5 class="modal-title text-white fw-bold">Xác nhận xóa xe</h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          <div class="modal-header">
+            <h5 class="modal-title">Xác nhận xóa xe</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
-          <div class="modal-body text-center py-4">
-            <i class="bi bi-exclamation-triangle-fill text-warning d-block mb-3" style="font-size: 2.75rem;"></i>
-            <h5 class="fw-bold">Bạn có chắc chắn muốn xóa xe {{ xoa_xe.tenXe }}?</h5>
-            <p class="text-secondary small mb-2">
-              Mã xe: <strong>{{ xoa_xe.maXe }}</strong> · Biển số: <strong>{{ xoa_xe.bienSo }}</strong>
+          <div class="modal-body py-4">
+            <p class="fw-medium mb-2">Bạn muốn xóa xe {{ xoa_xe.tenXe }} khỏi hệ thống?</p>
+            <p class="small text-secondary mb-2">
+              <span class="mr-plate">{{ xoa_xe.maXe }} · {{ xoa_xe.bienSo }}</span>
             </p>
-            <p class="text-muted small mb-0">
-              Lưu ý: Hệ thống sẽ chặn xóa nếu xe đã từng phát sinh đơn thuê nhằm bảo toàn lịch sử đơn và doanh thu.
+            <p class="small text-secondary mb-0">
+              Hệ thống tự động chặn xóa nếu xe đã phát sinh đơn thuê để bảo toàn lịch sử và doanh thu.
             </p>
           </div>
-          <div class="modal-footer justify-content-center">
-            <button type="button" class="btn btn-secondary px-4 shadow-sm" data-bs-dismiss="modal">Hủy</button>
-            <button type="button" class="btn btn-danger px-4 shadow-sm" :disabled="isSubmitting" v-on:click="xoaXe()">
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+            <button type="button" class="btn btn-danger" :disabled="isSubmitting" v-on:click="xoaXe()">
               <span v-if="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
               Xác nhận xóa
             </button>
@@ -561,7 +541,7 @@ export default {
       this.modalError = ''
 
       let payload
-      let headers = this.authHeaders()
+      const headers = this.authHeaders()
       if (this.addFile) {
         payload = new FormData()
         payload.append('tenXe', this.them_xe.tenXe)
@@ -732,7 +712,7 @@ export default {
               this.xoa_xe.tinhTrang !== 'bao_tri' ? Object.assign({}, this.xoa_xe) : null
             this.hienThongBao(
               'warning',
-              this.extractError(error, 'Xe đã phát sinh đơn thuê nên không thể xóa. Hãy chuyển sang Bảo trì.')
+              this.extractError(error, 'Xe đã phát sinh đơn thuê nên không thể xóa. Hãy chuyển sang bảo trì.')
             )
           } else {
             this.hienThongBao('danger', this.extractError(error, 'Không thể xóa xe.'))
@@ -766,10 +746,10 @@ export default {
       const map = { san_sang: 'Sẵn sàng', dang_thue: 'Đang thuê', bao_tri: 'Bảo trì' }
       return map[tinhTrang] || tinhTrang
     },
-    layBadgeTinhTrang(tinhTrang) {
-      if (tinhTrang === 'san_sang') return 'bg-success-subtle text-success-emphasis'
-      if (tinhTrang === 'dang_thue') return 'bg-info-subtle text-info-emphasis'
-      return 'bg-warning-subtle text-warning-emphasis'
+    layStatusClass(tinhTrang) {
+      if (tinhTrang === 'san_sang') return 'mr-status--ok'
+      if (tinhTrang === 'dang_thue') return 'mr-status--live'
+      return 'mr-status--warn'
     },
     dinhDangTien(gia) {
       return new Intl.NumberFormat('vi-VN').format(gia || 0)

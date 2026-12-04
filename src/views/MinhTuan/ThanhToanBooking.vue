@@ -1,212 +1,198 @@
 <template>
-  <div class="container py-4 py-lg-5">
-    <div v-if="isLoading" class="card border shadow-sm rounded-4 p-5 text-center">
-      <span class="spinner-border text-primary mx-auto mb-3"></span>
-      <p class="text-secondary mb-0">Đang tải thông tin thanh toán đơn đặt xe...</p>
+  <div class="container py-4 py-lg-5 mr-enter">
+    <div v-if="isLoading" class="card p-5 text-center">
+      <span class="spinner-border spinner-border-sm text-secondary mx-auto mb-2"></span>
+      <p class="text-secondary small mb-0">Đang tải thông tin thanh toán</p>
     </div>
 
-    <div v-else-if="loadError" class="alert alert-danger rounded-4 p-4">
-      <h5 class="fw-bold mb-1">Không thể tải thông tin đơn đặt xe</h5>
-      <p class="mb-3">{{ loadError }}</p>
-      <router-link to="/tim-kiem-xe" class="btn btn-outline-danger btn-sm">Quay lại danh sách xe</router-link>
+    <div v-else-if="loadError" class="alert alert-danger p-4">
+      <h2 class="h6 mb-1">Không thể tải thông tin đơn đặt xe</h2>
+      <p class="small mb-3">{{ loadError }}</p>
+      <router-link to="/tim-kiem-xe" class="btn btn-outline-secondary btn-sm">Quay lại đội xe</router-link>
     </div>
 
-    <!-- Màn hình Đặt xe thành công -->
-    <div v-else-if="isPaid && booking" class="card border-top border-0 border-4 border-success shadow-sm rounded-4 mx-auto text-center p-4 p-md-5" style="max-width: 720px;">
+    <!-- Màn hình Đã thanh toán / Hợp đồng -->
+    <div v-else-if="isPaid && booking" class="card mx-auto p-4 p-md-5" style="max-width: 680px;">
       <div class="mb-3">
-        <span class="badge rounded-pill bg-success-subtle text-success-emphasis px-3 py-2">
-          <i class="bi bi-check2-circle me-1"></i>ĐÃ XÁC THỰC THANH TOÁN THÀNH CÔNG
-        </span>
+        <span class="mr-status mr-status--ok">Đã xác thực thanh toán</span>
       </div>
-      <h1 class="h2 fw-bold mb-2">Đặt xe thành công!</h1>
+      <h1 class="h2 mb-2">Đặt xe thành công</h1>
       <p class="text-secondary mb-4">
-        Hệ thống đã đối soát giao dịch chuyển khoản cho đơn <strong>#{{ booking.id }}</strong>.
+        Hệ thống đã đối soát giao dịch chuyển khoản cho đơn <span class="mr-mono text-dark">#{{ booking.id }}</span>.
       </p>
 
-      <div class="card bg-light border rounded-4 p-4 text-start mb-4">
-        <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+      <div class="bg-light rounded-3 p-4 mb-4" style="border: 1px solid var(--hairline);">
+        <div class="d-flex justify-content-between align-items-center pb-3 mb-3" style="border-bottom: 1px solid var(--hairline);">
           <div>
-            <span class="small text-secondary d-block">Mã hợp đồng / Mã đơn</span>
-            <strong class="fs-5 text-primary">#HD-{{ booking.id }} ({{ booking.transfer_code }})</strong>
+            <span class="small text-secondary d-block mb-1">Mã hợp đồng</span>
+            <span class="mr-plate">#HD-{{ booking.id }} · {{ booking.transfer_code }}</span>
           </div>
-          <span class="badge bg-success">{{ booking.status }}</span>
+          <span class="mr-status mr-status--ok">{{ booking.status }}</span>
         </div>
         <div class="row g-3 small">
           <div class="col-12 col-sm-6">
             <span class="text-secondary d-block">Xe thuê</span>
             <strong>{{ booking.vehicle?.tenXe || 'Xe máy MotoRent' }}</strong>
-            <span v-if="booking.vehicle?.bienSo" class="d-block text-secondary">Biển số: {{ booking.vehicle.bienSo }}</span>
+            <span v-if="booking.vehicle?.bienSo" class="d-block mr-mono text-secondary mt-1">{{ booking.vehicle.bienSo }}</span>
           </div>
           <div class="col-12 col-sm-6">
-            <span class="text-secondary d-block">Tổng tiền đã thanh toán</span>
-            <strong class="text-success fs-5">{{ dinhDangTien(booking.total_amount) }}đ</strong>
+            <span class="text-secondary d-block">Số tiền đã thanh toán</span>
+            <strong class="fs-5 text-dark mr-mono">{{ dinhDangTien(booking.total_amount) }}đ</strong>
           </div>
           <div class="col-12 col-sm-6">
-            <span class="text-secondary d-block">Thời gian nhận xe</span>
-            <strong>{{ dinhDangNgayGio(booking.start_date) }}</strong>
+            <span class="text-secondary d-block">Nhận xe</span>
+            <strong class="mr-mono">{{ dinhDangNgayGio(booking.start_date) }}</strong>
           </div>
           <div class="col-12 col-sm-6">
-            <span class="text-secondary d-block">Thời gian trả xe</span>
-            <strong>{{ dinhDangNgayGio(booking.end_date) }}</strong>
+            <span class="text-secondary d-block">Trả xe</span>
+            <strong class="mr-mono">{{ dinhDangNgayGio(booking.end_date) }}</strong>
           </div>
         </div>
       </div>
 
-      <div class="d-flex flex-wrap justify-content-center gap-2">
-        <router-link to="/don-dat-xe" class="btn btn-primary px-4 fw-semibold">Quản lý đơn đặt xe của tôi</router-link>
-        <router-link to="/tim-kiem-xe" class="btn btn-outline-secondary px-4">Tiếp tục khám phá đội xe</router-link>
+      <div class="d-flex flex-wrap gap-2">
+        <router-link to="/don-dat-xe" class="btn btn-primary">Quản lý đơn đặt xe</router-link>
+        <router-link to="/tim-kiem-xe" class="btn btn-outline-secondary">Quay lại đội xe</router-link>
       </div>
     </div>
 
     <!-- Màn hình Thanh toán VietQR -->
-    <div v-else-if="booking" class="row g-4 align-items-start">
-      <div class="col-12 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div v-else-if="booking">
+      <div class="mr-page-header">
         <div>
-          <p class="text-primary fw-semibold mb-1">THANH TOÁN ĐƠN ĐẶT XE #{{ booking.id }}</p>
-          <h1 class="h3 fw-bold mb-0">Quét mã VietQR để thanh toán</h1>
+          <p class="mr-page-context">Thanh toán đơn #{{ booking.id }}</p>
+          <h1 class="mr-page-title">Chuyển khoản VietQR</h1>
         </div>
-        <div class="px-3 py-2 rounded-3 border d-flex align-items-center gap-2" :class="remainingSeconds <= 60 ? 'bg-danger-subtle border-danger text-danger' : 'bg-warning-subtle border-warning text-dark'">
-          <i class="bi bi-stopwatch fs-5"></i>
+        <div class="px-3 py-2 rounded-3 d-flex align-items-center gap-3" :class="remainingSeconds <= 60 ? 'alert-danger' : 'bg-light'" style="border: 1px solid var(--hairline-strong);">
+          <i class="bi bi-clock text-secondary"></i>
           <div>
-            <span class="small d-block lh-1">Thời gian thanh toán (5 phút)</span>
-            <strong class="fs-5">{{ formattedCountdown }}</strong>
+            <span class="d-block text-secondary" style="font-size: 12px; line-height: 1.2;">Hạn giữ lịch</span>
+            <strong class="fs-5 mr-mono">{{ formattedCountdown }}</strong>
           </div>
         </div>
       </div>
 
-      <div v-if="booking.status === 'CANCELLED'" class="col-12">
-        <div class="alert alert-secondary rounded-4 mb-0">
-          <strong>Đơn đặt xe đã bị hủy (CANCELLED)</strong> — {{ booking.ghi_chu || 'Xe đã được mở lại.' }}
-        </div>
+      <div v-if="booking.status === 'CANCELLED'" class="alert alert-info mb-4">
+        <strong>Đơn đặt xe đã hủy</strong> — {{ booking.ghi_chu || 'Lịch xe đã được mở lại.' }}
       </div>
 
-      <div v-else-if="booking.status === 'EXPIRED' || remainingSeconds <= 0" class="col-12">
-        <div class="alert alert-danger rounded-4 d-flex justify-content-between align-items-center flex-wrap gap-2 mb-0">
-          <div>
-            <strong>Đơn đặt xe đã hết hạn thanh toán 5 phút (EXPIRED).</strong> Lịch xe đã được giải phóng.
-          </div>
-          <router-link to="/tim-kiem-xe" class="btn btn-danger btn-sm">Đặt lại xe</router-link>
-        </div>
+      <div v-else-if="booking.status === 'EXPIRED' || remainingSeconds <= 0" class="alert alert-danger d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <span>Đơn đặt xe đã quá hạn thanh toán 5 phút và lịch xe đã được giải phóng.</span>
+        <router-link to="/tim-kiem-xe" class="btn btn-danger btn-sm">Đặt lại xe</router-link>
       </div>
 
-      <div v-if="booking.status === 'PAYMENT_MISMATCH'" class="col-12">
-        <div class="alert alert-warning rounded-4 mb-0">
-          <strong>Cảnh báo sai lệch số tiền (PAYMENT_MISMATCH):</strong> Số tiền chuyển vào nhỏ hơn tổng tiền cần thanh toán.
-        </div>
+      <div v-if="booking.status === 'PAYMENT_MISMATCH'" class="alert alert-warning mb-4">
+        Số tiền chuyển khoản nhỏ hơn tổng tiền đơn. Vui lòng kiểm tra lại hoặc liên hệ nhân viên hỗ trợ.
       </div>
 
-      <div class="col-12 col-lg-7">
-        <div class="card border-top border-0 border-4 border-primary shadow-sm rounded-4">
-          <div class="card-body p-4">
-            <div class="row g-4 align-items-center">
-              <div class="col-12 col-md-6 text-center">
-                <div class="border rounded-4 p-3 bg-light d-inline-block">
-                  <img :src="vietQrUrl" :alt="`Mã VietQR ${booking.transfer_code}`" class="img-fluid rounded-3" style="max-width: 280px;" />
-                </div>
+      <div class="row g-4 align-items-start">
+        <div class="col-12 col-lg-7">
+          <div class="card">
+            <div class="card-body p-4">
+              <div class="row g-4 align-items-center">
+                <div class="col-12 col-md-6 text-center">
+                  <div class="rounded-3 p-3 bg-light d-inline-block" style="border: 1px solid var(--hairline);">
+                    <img :src="vietQrUrl" :alt="`Mã VietQR ${booking.transfer_code}`" class="img-fluid rounded-2" style="max-width: 260px;" />
+                  </div>
 
-                <p class="small text-secondary mt-3 mb-2">
-                  Quét mã QR để chuyển khoản đúng số tiền và nội dung, sau đó nhấn nút xác thực bên dưới:
-                </p>
+                  <p class="small text-secondary mt-3 mb-3">
+                    Quét mã QR đúng số tiền và nội dung, sau đó bấm xác thực giao dịch
+                  </p>
 
-                <div class="d-grid gap-2 mt-2">
                   <button
                     type="button"
-                    class="btn btn-success py-2 fw-semibold shadow-sm"
+                    class="btn btn-primary w-100"
                     :disabled="isVerifying || booking.status === 'CANCELLED'"
                     v-on:click="xacThucDaThanhToan()"
                   >
                     <span v-if="isVerifying" class="spinner-border spinner-border-sm me-2"></span>
-                    <i v-else class="bi bi-shield-check me-1"></i>
-                    {{ isVerifying ? 'Đang kiểm tra lịch sử giao dịch...' : 'Xác thực đã thanh toán' }}
+                    {{ isVerifying ? 'Đang đối soát giao dịch' : 'Xác thực đã thanh toán' }}
                   </button>
-                </div>
 
-                <div v-if="toastMessage" class="alert small mt-3 mb-0 py-2 text-start" :class="toastType === 'success' ? 'alert-success' : 'alert-warning'" role="alert">
-                  {{ toastMessage }}
-                </div>
-              </div>
-
-              <div class="col-12 col-md-6">
-                <h6 class="fw-bold text-uppercase text-secondary mb-3">Thông tin chuyển khoản</h6>
-
-                <div class="border rounded-3 p-3 mb-3">
-                  <span class="small text-secondary d-block">Ngân hàng thụ hưởng</span>
-                  <strong>{{ paymentInfo.bank_code }}</strong>
-                  <span class="small text-secondary d-block">Chủ TK: {{ paymentInfo.account_name }}</span>
-                </div>
-
-                <div class="border rounded-3 p-3 mb-3 d-flex justify-content-between align-items-center gap-2">
-                  <div>
-                    <span class="small text-secondary d-block">Số tài khoản</span>
-                    <strong class="fs-5 font-monospace">{{ paymentInfo.account_number }}</strong>
+                  <div v-if="toastMessage" class="alert small mt-3 mb-0 py-2 text-start" :class="toastType === 'success' ? 'alert-success' : 'alert-warning'" role="alert">
+                    {{ toastMessage }}
                   </div>
-                  <button type="button" class="btn btn-sm btn-outline-primary" v-on:click="saoChep(paymentInfo.account_number, 'account')">
-                    {{ copiedField === 'account' ? 'Đã chép' : 'Copy' }}
-                  </button>
                 </div>
 
-                <div class="border rounded-3 p-3 mb-3 d-flex justify-content-between align-items-center gap-2">
-                  <div>
-                    <span class="small text-secondary d-block">Số tiền thanh toán</span>
-                    <strong class="fs-5 text-primary">{{ dinhDangTien(paymentInfo.amount) }}đ</strong>
-                  </div>
-                  <button type="button" class="btn btn-sm btn-outline-primary" v-on:click="saoChep(String(paymentInfo.amount), 'amount')">
-                    {{ copiedField === 'amount' ? 'Đã chép' : 'Copy' }}
-                  </button>
-                </div>
+                <div class="col-12 col-md-6">
+                  <h2 class="h6 mb-3">Thông tin chuyển khoản</h2>
 
-                <div class="border border-primary-subtle bg-primary-subtle rounded-3 p-3 d-flex justify-content-between align-items-center gap-2">
-                  <div>
-                    <span class="small text-secondary d-block">Nội dung chuyển khoản (Bắt buộc)</span>
-                    <strong class="fs-5 text-primary font-monospace">{{ paymentInfo.description }}</strong>
+                  <div class="rounded-3 p-3 mb-2" style="border: 1px solid var(--hairline);">
+                    <span class="small text-secondary d-block">Ngân hàng thụ hưởng</span>
+                    <strong>{{ paymentInfo.bank_code }}</strong>
+                    <span class="small text-secondary d-block">{{ paymentInfo.account_name }}</span>
                   </div>
-                  <button type="button" class="btn btn-sm btn-primary" v-on:click="saoChep(paymentInfo.description, 'description')">
-                    {{ copiedField === 'description' ? 'Đã chép' : 'Copy' }}
-                  </button>
+
+                  <div class="rounded-3 p-3 mb-2 d-flex justify-content-between align-items-center gap-2" style="border: 1px solid var(--hairline);">
+                    <div>
+                      <span class="small text-secondary d-block">Số tài khoản</span>
+                      <strong class="fs-6 mr-mono">{{ paymentInfo.account_number }}</strong>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" v-on:click="saoChep(paymentInfo.account_number, 'account')">
+                      {{ copiedField === 'account' ? 'Đã chép' : 'Sao chép' }}
+                    </button>
+                  </div>
+
+                  <div class="rounded-3 p-3 mb-2 d-flex justify-content-between align-items-center gap-2" style="border: 1px solid var(--hairline);">
+                    <div>
+                      <span class="small text-secondary d-block">Số tiền</span>
+                      <strong class="fs-5 mr-mono text-dark">{{ dinhDangTien(paymentInfo.amount) }}đ</strong>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" v-on:click="saoChep(String(paymentInfo.amount), 'amount')">
+                      {{ copiedField === 'amount' ? 'Đã chép' : 'Sao chép' }}
+                    </button>
+                  </div>
+
+                  <div class="rounded-3 p-3 d-flex justify-content-between align-items-center gap-2 bg-light" style="border: 1px solid var(--accent-border);">
+                    <div>
+                      <span class="small text-secondary d-block">Nội dung chuyển khoản</span>
+                      <strong class="fs-5 mr-mono text-primary">{{ paymentInfo.description }}</strong>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-primary" v-on:click="saoChep(paymentInfo.description, 'description')">
+                      {{ copiedField === 'description' ? 'Đã chép' : 'Sao chép' }}
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <div class="col-12 col-lg-5">
-        <div class="card border shadow-sm rounded-4 mb-4">
-          <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
-            <h5 class="card-title fw-bold mb-0">Tóm tắt đơn đặt xe</h5>
-            <span class="badge bg-warning-subtle text-warning-emphasis">{{ booking.status }}</span>
-          </div>
-          <div class="card-body small">
-            <div v-if="booking.vehicle" class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom">
-              <img v-if="booking.vehicle.hinhAnh" :src="booking.vehicle.hinhAnh" :alt="booking.vehicle.tenXe" class="rounded border bg-light p-1" style="width: 84px; height: 64px; object-fit: contain;" />
-              <div>
-                <strong class="fs-6 d-block">{{ booking.vehicle.tenXe }}</strong>
-                <span class="text-secondary">{{ booking.vehicle.maXe }} · {{ booking.vehicle.bienSo }}</span>
+        <div class="col-12 col-lg-5">
+          <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <h2 class="h6 mb-0">Tóm tắt đơn</h2>
+              <span class="mr-status mr-status--warn">{{ booking.status }}</span>
+            </div>
+            <div class="card-body small">
+              <div v-if="booking.vehicle" class="d-flex align-items-center gap-3 pb-3 mb-3" style="border-bottom: 1px solid var(--hairline);">
+                <img v-if="booking.vehicle.hinhAnh" :src="booking.vehicle.hinhAnh" :alt="booking.vehicle.tenXe" class="rounded-2 bg-light p-1" style="width: 80px; height: 60px; object-fit: contain; border: 1px solid var(--hairline);" />
+                <div>
+                  <strong class="fs-6 d-block mb-1">{{ booking.vehicle.tenXe }}</strong>
+                  <span class="mr-plate">{{ booking.vehicle.maXe }} · {{ booking.vehicle.bienSo }}</span>
+                </div>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span class="text-secondary">Nhận xe</span>
+                <strong class="mr-mono">{{ dinhDangNgayGio(booking.start_date) }}</strong>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span class="text-secondary">Trả xe</span>
+                <strong class="mr-mono">{{ dinhDangNgayGio(booking.end_date) }}</strong>
+              </div>
+              <div class="d-flex justify-content-between pt-3 mt-2" style="border-top: 1px solid var(--hairline);">
+                <span class="fw-semibold">Tổng thanh toán</span>
+                <strong class="fs-5 mr-mono text-primary">{{ dinhDangTien(booking.total_amount) }}đ</strong>
               </div>
             </div>
-            <div class="d-flex justify-content-between mb-2">
-              <span class="text-secondary">Nhận xe:</span>
-              <strong>{{ dinhDangNgayGio(booking.start_date) }}</strong>
-            </div>
-            <div class="d-flex justify-content-between mb-2">
-              <span class="text-secondary">Trả xe:</span>
-              <strong>{{ dinhDangNgayGio(booking.end_date) }}</strong>
-            </div>
-            <div class="d-flex justify-content-between border-top pt-3 mt-2">
-              <span class="fw-bold fs-6">Tổng thanh toán:</span>
-              <strong class="fs-5 text-primary">{{ dinhDangTien(booking.total_amount) }}đ</strong>
-            </div>
           </div>
-        </div>
 
-        <div class="card border shadow-sm rounded-4">
-          <div class="card-body">
-            <h6 class="fw-bold mb-2"><i class="bi bi-info-circle text-primary me-1"></i>Hướng dẫn xác nhận</h6>
-            <p class="small text-secondary mb-3">
-              Sau khi chuyển khoản thành công tới tài khoản <strong>MBBank - {{ paymentInfo.account_number }}</strong> với nội dung <strong>{{ paymentInfo.description }}</strong>, hãy bấm nút <strong>"Xác thực đã thanh toán"</strong> để hệ thống quét lịch sử chuyển tiền và kích hoạt đơn ngay lập tức.
-            </p>
-            <div class="d-grid gap-2">
-              <router-link to="/don-dat-xe" class="btn btn-outline-secondary btn-sm">Quay lại Quản lý đơn</router-link>
+          <div class="card">
+            <div class="card-body small">
+              <p class="text-secondary mb-3">
+                Chuyển đúng số tiền tới <strong>{{ paymentInfo.bank_code }} {{ paymentInfo.account_number }}</strong> với nội dung <span class="mr-plate">{{ paymentInfo.description }}</span> rồi bấm xác thực để kích hoạt đơn ngay.
+              </p>
+              <router-link to="/don-dat-xe" class="btn btn-outline-secondary btn-sm w-100">Quay lại đơn đặt xe</router-link>
             </div>
           </div>
         </div>
@@ -297,7 +283,7 @@ export default {
           }
         })
         .then((response) => {
-          if (response.data.status == 1) {
+          if (Boolean(response.data?.status)) {
             this.booking = response.data.data
             if (typeof this.booking?.remaining_seconds === 'number') {
               this.remainingSeconds = this.booking.remaining_seconds
@@ -308,7 +294,7 @@ export default {
               this.batDauPolling()
             }
           } else if (isInitial) {
-            this.loadError = response.data.message || 'Không thể tải trạng thái đơn.'
+            this.loadError = response.data?.message || 'Không thể tải trạng thái đơn.'
           }
         })
         .catch((error) => {
@@ -344,14 +330,14 @@ export default {
             }
           }
 
-          if (response.data.status == 1) {
+          if (Boolean(response.data?.status)) {
             this.toastType = 'success'
-            this.toastMessage = response.data.message || 'Xác thực thanh toán thành công!'
+            this.toastMessage = response.data?.message || 'Xác thực thanh toán thành công.'
             this.dungPolling()
           } else {
             this.toastType = 'warning'
             this.toastMessage =
-              response.data.message || 'Chưa tìm thấy giao dịch chuyển khoản phù hợp.'
+              response.data?.message || 'Chưa tìm thấy giao dịch chuyển khoản phù hợp.'
           }
         })
         .catch((error) => {

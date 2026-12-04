@@ -1,11 +1,11 @@
 <template>
   <div>
-    <label :for="id" class="form-label fw-semibold">{{ label }}</label>
-    <label :for="id" class="upload-box d-flex flex-column align-items-center justify-content-center text-center rounded-3 p-3">
-      <img v-if="preview" :src="preview" :alt="`Xem trước ${label}`" class="upload-preview rounded-2 mb-2" />
-      <i v-else class="bi bi-cloud-arrow-up text-primary fs-3 mb-2" aria-hidden="true"></i>
-      <span class="small fw-semibold text-dark">{{ preview ? 'Đổi ảnh' : 'Tải ảnh lên' }}</span>
-      <span class="small text-secondary mt-1">JPG hoặc PNG</span>
+    <label :for="id" class="form-label">{{ label }}</label>
+    <label :for="id" class="mr-upload-box d-flex flex-column align-items-center justify-content-center text-center">
+      <img v-if="preview" :src="preview" :alt="`Xem trước ${label}`" class="mr-upload-preview mb-2" />
+      <i v-else class="bi bi-upload mr-upload-icon mb-2" aria-hidden="true"></i>
+      <span class="mr-upload-title">{{ preview ? 'Thay ảnh khác' : 'Chọn ảnh tải lên' }}</span>
+      <span class="mr-upload-hint mt-1">JPG hoặc PNG</span>
     </label>
     <input :id="id" class="visually-hidden" type="file" accept="image/jpeg,image/png" @change="$emit('change', $event)" />
   </div>
@@ -31,22 +31,41 @@ defineEmits(['change'])
 </script>
 
 <style scoped>
-.upload-box {
-  min-height: 9rem;
-  border: 1px dashed var(--border-color);
-  background-color: var(--background-color);
+.mr-upload-box {
+  min-height: 136px;
+  padding: 16px;
+  border: 1px dashed var(--hairline-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-subtle);
   cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
 }
 
-.upload-box:hover {
-  border-color: var(--primary-color);
-  background-color: var(--primary-light);
+.mr-upload-box:hover {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
 }
 
-.upload-preview {
+.mr-upload-icon {
+  font-size: 18px;
+  color: var(--text-muted);
+}
+
+.mr-upload-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.mr-upload-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.mr-upload-preview {
   width: 100%;
-  height: 5rem;
+  height: 80px;
   object-fit: cover;
+  border-radius: var(--radius-xs);
 }
 </style>

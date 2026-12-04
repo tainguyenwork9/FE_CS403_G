@@ -194,4 +194,11 @@ router.beforeEach((to, from, next) => {
   next()
 })
 
+router.afterEach(() => {
+  document.querySelectorAll('.modal-backdrop').forEach((el) => el.remove())
+  document.body.classList.remove('modal-open')
+  document.body.style.removeProperty('overflow')
+  document.body.style.removeProperty('padding-right')
+})
+
 export default router
