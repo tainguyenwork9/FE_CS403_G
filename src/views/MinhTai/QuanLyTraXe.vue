@@ -1,49 +1,47 @@
 <template>
-  <div class="container py-4 py-lg-5">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+  <div class="container py-4 py-lg-5 mr-enter">
+    <div class="mr-page-header">
       <div>
-        <p class="text-primary fw-semibold mb-1">VẬN HÀNH TRẢ XE</p>
-        <h1 class="h2 fw-bold mb-1">Trả xe &amp; Kiểm tra hiện trạng</h1>
-        <p class="text-secondary mb-0">
-          Tiếp nhận yêu cầu trả xe từ khách, đối chiếu thông số lúc giao, ghi nhận phụ phí phát sinh và chốt hoàn tất chuyến thuê.
-        </p>
+        <p class="mr-page-context">Vận hành trả xe</p>
+        <h1 class="mr-page-title">Trả xe và kiểm tra hiện trạng</h1>
+        <p class="mr-page-subtitle">Đối chiếu thông số lúc giao với thực tế lúc trả, gợi ý phụ phí và chốt hoàn tất đơn</p>
       </div>
       <div class="d-flex gap-2">
-        <router-link to="/quan-ly-don-hang" class="btn btn-outline-secondary shadow-sm">
-          <i class="bi bi-card-list me-1"></i>Quản lý đơn
+        <router-link to="/quan-ly-don-hang" class="btn btn-outline-secondary">
+          Quản lý đơn
         </router-link>
-        <button type="button" class="btn btn-outline-primary shadow-sm" :disabled="isLoading" v-on:click="getReturns()">
+        <button type="button" class="btn btn-outline-secondary" :disabled="isLoading" v-on:click="getReturns()">
           <span v-if="isLoading" class="spinner-border spinner-border-sm me-2"></span>
-          <i v-else class="bi bi-arrow-clockwise me-2"></i>
+          <i v-else class="bi bi-arrow-clockwise me-1"></i>
           Làm mới
         </button>
       </div>
     </div>
 
-    <!-- 4 Thẻ thống kê trả xe -->
+    <!-- 4 Thẻ số liệu -->
     <div class="row g-3 mb-4">
       <div class="col-6 col-lg-3">
-        <div class="card border shadow-sm rounded-4 p-3 h-100">
-          <span class="small text-secondary d-block mb-1">Đang thuê (IN_PROGRESS)</span>
-          <strong class="fs-2 fw-bold text-primary">{{ summary.dang_thue }}</strong>
+        <div class="mr-stat-card">
+          <span class="mr-stat-label">Đang thuê</span>
+          <strong class="mr-stat-value">{{ summary.dang_thue }}</strong>
         </div>
       </div>
       <div class="col-6 col-lg-3">
-        <div class="card border shadow-sm rounded-4 p-3 h-100">
-          <span class="small text-secondary d-block mb-1">Khách đã báo trả xe</span>
-          <strong class="fs-2 fw-bold text-info">{{ summary.khach_bao_tra }}</strong>
+        <div class="mr-stat-card">
+          <span class="mr-stat-label">Khách đã báo trả</span>
+          <strong class="mr-stat-value">{{ summary.khach_bao_tra }}</strong>
         </div>
       </div>
       <div class="col-6 col-lg-3">
-        <div class="card border shadow-sm rounded-4 p-3 h-100">
-          <span class="small text-secondary d-block mb-1">Đã kiểm tra / Chờ thu phí</span>
-          <strong class="fs-2 fw-bold text-warning">{{ summary.da_kiem_tra_cho_thu_phu_phi }}</strong>
+        <div class="mr-stat-card">
+          <span class="mr-stat-label">Đã kiểm tra / Chờ thu phí</span>
+          <strong class="mr-stat-value">{{ summary.da_kiem_tra_cho_thu_phu_phi }}</strong>
         </div>
       </div>
       <div class="col-6 col-lg-3">
-        <div class="card border shadow-sm rounded-4 p-3 h-100">
-          <span class="small text-secondary d-block mb-1">Đang quá hạn trả xe</span>
-          <strong class="fs-2 fw-bold text-danger">{{ summary.qua_han_tra_xe }}</strong>
+        <div class="mr-stat-card">
+          <span class="mr-stat-label">Quá hạn trả xe</span>
+          <strong class="mr-stat-value" :class="summary.qua_han_tra_xe > 0 ? 'text-primary' : ''">{{ summary.qua_han_tra_xe }}</strong>
         </div>
       </div>
     </div>
@@ -51,7 +49,7 @@
     <!-- Thông báo -->
     <div
       v-if="toastMessage"
-      class="alert rounded-4 mb-4 d-flex justify-content-between align-items-center shadow-sm"
+      class="alert mb-4 d-flex justify-content-between align-items-center"
       :class="toastType === 'success' ? 'alert-success' : 'alert-danger'"
       role="status"
     >
@@ -59,29 +57,24 @@
       <button type="button" class="btn-close" v-on:click="toastMessage = ''"></button>
     </div>
 
-    <!-- Bảng danh sách đơn đang thuê / chờ kiểm tra trả xe -->
-    <div class="card border-top border-0 border-4 border-primary shadow-sm rounded-4">
-      <div class="card-header bg-white py-3">
+    <!-- Bảng đơn đang thuê / chờ kiểm tra -->
+    <div class="card">
+      <div class="card-header">
         <div class="row g-3 align-items-center">
           <div class="col-12 col-lg-5">
             <div class="input-group">
-              <span class="input-group-text bg-light"><i class="bi bi-search text-secondary"></i></span>
-              <input
-                v-model="tuKhoa"
-                type="search"
-                class="form-control"
-                placeholder="Lọc nhanh theo mã đơn, tên khách, SĐT, tên xe, biển số..."
-              />
+              <span class="input-group-text"><i class="bi bi-search"></i></span>
+              <input v-model="tuKhoa" type="search" class="form-control" placeholder="Tìm mã đơn, khách hàng, biển số" />
             </div>
           </div>
-          <div class="col-12 col-lg-7">
-            <div class="d-flex flex-wrap justify-content-lg-end gap-2">
+          <div class="col-12 col-lg-7 d-flex justify-content-lg-end">
+            <div class="mr-filter-group">
               <button
                 v-for="tab in cacBoLoc"
                 :key="tab.value"
                 type="button"
-                class="btn btn-sm rounded-pill px-3"
-                :class="boLoc === tab.value ? 'btn-primary fw-semibold' : 'btn-outline-secondary'"
+                class="mr-filter-btn"
+                :class="{ 'is-active': boLoc === tab.value }"
                 v-on:click="chonBoLoc(tab.value)"
               >
                 {{ tab.label }}
@@ -91,100 +84,94 @@
         </div>
       </div>
 
-      <div class="card-body">
+      <div class="card-body p-0">
         <div v-if="isLoading" class="text-center py-5">
-          <span class="spinner-border text-primary mb-2"></span>
-          <p class="text-secondary mb-0">Đang tải danh sách đơn đang thuê...</p>
+          <span class="spinner-border spinner-border-sm text-secondary mb-2"></span>
+          <p class="text-secondary small mb-0">Đang tải danh sách trả xe</p>
         </div>
 
         <div v-else-if="danhSachHienThi.length" class="table-responsive">
-          <table class="table table-bordered table-striped table-hover align-middle mb-0">
-            <thead class="text-center text-nowrap table-light">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
               <tr>
                 <th>Đơn hàng</th>
                 <th>Khách hàng</th>
                 <th>Xe thuê</th>
-                <th>Hạn trả xe</th>
-                <th>Tình trạng kiểm tra</th>
-                <th>Phụ phí chưa thu</th>
-                <th>Thao tác</th>
+                <th>Hạn trả</th>
+                <th>Kiểm tra</th>
+                <th class="text-end">Phụ phí chưa thu</th>
+                <th class="text-end">Thao tác</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="item in danhSachHienThi" :key="item.id">
-                <td>
-                  <div class="fw-bold text-dark">#{{ item.id }}</div>
-                  <span class="badge bg-light text-secondary border font-monospace small">{{ item.transfer_code }}</span>
+                <td class="small">
+                  <div class="fw-medium mr-mono text-dark mb-1">#{{ item.id }}</div>
+                  <span class="mr-plate">{{ item.transfer_code }}</span>
                 </td>
-                <td>
-                  <div class="fw-semibold">{{ item.customer?.hoTen || `Khách #${item.customer?.maTaiKhoan}` }}</div>
-                  <div v-if="item.customer?.soDienThoai" class="small text-secondary">{{ item.customer.soDienThoai }}</div>
+                <td class="small">
+                  <div class="fw-medium text-dark">{{ item.customer?.hoTen || `Khách #${item.customer?.maTaiKhoan}` }}</div>
+                  <div v-if="item.customer?.soDienThoai" class="mr-mono text-secondary">{{ item.customer.soDienThoai }}</div>
                 </td>
-                <td>
-                  <div class="fw-semibold">{{ item.vehicle?.tenXe || 'Xe thuê' }}</div>
-                  <div class="small text-secondary">
-                    {{ item.vehicle?.maXe }}
-                    <span v-if="item.vehicle?.bienSo"> · {{ item.vehicle.bienSo }}</span>
+                <td class="small">
+                  <div class="fw-medium text-dark">{{ item.vehicle?.tenXe || 'Xe thuê' }}</div>
+                  <div class="mr-mono text-secondary">
+                    {{ item.vehicle?.maXe }}<span v-if="item.vehicle?.bienSo"> · {{ item.vehicle.bienSo }}</span>
                   </div>
                 </td>
                 <td class="small text-nowrap">
-                  <div class="fw-semibold">{{ dinhDangNgayGio(item.end_date) }}</div>
-                  <span v-if="item.qua_han_tra_xe" class="badge bg-danger-subtle text-danger-emphasis mt-1">
-                    <i class="bi bi-exclamation-circle me-1"></i>Quá hạn trả xe
-                  </span>
-                  <span v-else class="badge bg-light text-secondary border mt-1">Trong hạn</span>
+                  <div class="mr-mono text-dark">{{ dinhDangNgayGio(item.end_date) }}</div>
+                  <span v-if="item.qua_han_tra_xe" class="mr-status mr-status--err mt-1">Quá hạn</span>
+                  <span v-else class="mr-status mr-status--ok mt-1">Trong hạn</span>
                 </td>
-                <td class="text-center small">
-                  <div class="d-flex flex-column align-items-center gap-1">
-                    <span
-                      v-if="item.handover?.tra_xe?.da_kiem_tra_tra_xe"
-                      class="badge rounded-pill bg-success-subtle text-success-emphasis"
-                    >
-                      Đã kiểm tra: {{ dinhDangKetLuan(item.handover.tra_xe.ket_luan_kiem_tra) }}
-                    </span>
-                    <span
-                      v-else-if="item.handover?.tra_xe?.kh_yeu_cau_tra"
-                      class="badge rounded-pill bg-info-subtle text-info-emphasis"
-                    >
-                      Khách đã báo trả xe
-                    </span>
-                    <span v-else class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis">
-                      Đang lưu thông
-                    </span>
-                    <span v-if="item.handover?.tra_xe?.so_gio_tre > 0" class="text-danger fw-semibold">
-                      Trễ {{ item.handover.tra_xe.so_gio_tre }} giờ
-                    </span>
+                <td class="small">
+                  <span
+                    v-if="item.handover?.tra_xe?.da_kiem_tra_tra_xe"
+                    class="mr-status mr-status--ok"
+                  >
+                    {{ dinhDangKetLuan(item.handover.tra_xe.ket_luan_kiem_tra) }}
+                  </span>
+                  <span
+                    v-else-if="item.handover?.tra_xe?.kh_yeu_cau_tra"
+                    class="mr-status mr-status--live"
+                  >
+                    Khách đã báo trả
+                  </span>
+                  <span v-else class="mr-status mr-status--muted">
+                    Đang lưu thông
+                  </span>
+                  <div v-if="item.handover?.tra_xe?.so_gio_tre > 0" class="mr-mono text-primary mt-1" style="font-size: 12px;">
+                    Trễ {{ item.handover.tra_xe.so_gio_tre }} giờ
                   </div>
                 </td>
-                <td class="text-end text-nowrap">
-                  <strong :class="item.tong_phu_phi_chua_thu > 0 ? 'text-danger' : 'text-secondary'">
+                <td class="text-end mr-mono text-nowrap">
+                  <strong :class="item.tong_phu_phi_chua_thu > 0 ? 'text-primary' : 'text-secondary'">
                     {{ dinhDangTien(item.tong_phu_phi_chua_thu) }}đ
                   </strong>
                 </td>
-                <td class="text-center text-nowrap">
+                <td class="text-end text-nowrap">
                   <button
                     type="button"
-                    class="btn btn-primary btn-sm me-1 shadow-sm"
+                    class="btn btn-primary btn-sm me-1"
                     v-on:click="moModalKiemTra(item)"
                   >
-                    <i class="bi bi-clipboard-check me-1"></i>
-                    {{ item.handover?.tra_xe?.da_kiem_tra_tra_xe ? 'Xem / Sửa KT' : 'Kiểm tra trả xe' }}
+                    {{ item.handover?.tra_xe?.da_kiem_tra_tra_xe ? 'Xem / Sửa KT' : 'Kiểm tra trả' }}
                   </button>
                   <button
                     type="button"
-                    class="btn btn-outline-warning btn-sm me-1 shadow-sm"
+                    class="btn btn-outline-secondary btn-sm me-1"
                     v-on:click="moModalPhuPhi(item, [])"
                   >
-                    <i class="bi bi-receipt me-1"></i>Phụ phí
+                    Phụ phí
                   </button>
                   <button
                     v-if="item.handover?.tra_xe?.da_kiem_tra_tra_xe && item.tong_phu_phi_chua_thu <= 0"
                     type="button"
-                    class="btn btn-success btn-sm shadow-sm"
+                    class="btn btn-ink btn-sm"
                     :disabled="isSubmitting"
                     v-on:click="chotHoanTatDon(item)"
                   >
-                    <i class="bi bi-check2-all me-1"></i>Chốt hoàn tất
+                    Chốt hoàn tất
                   </button>
                 </td>
               </tr>
@@ -192,9 +179,8 @@
           </table>
         </div>
 
-        <div v-else class="text-center py-5 text-secondary">
-          <i class="bi bi-check2-circle fs-1 d-block mb-2"></i>
-          Hiện không có đơn thuê xe nào trong danh sách này.
+        <div v-else class="text-center py-5 text-secondary small">
+          Hiện không có đơn thuê nào trong mục này.
         </div>
       </div>
     </div>
@@ -205,186 +191,166 @@
         <div class="modal-content">
           <div class="modal-header">
             <div>
-              <h5 class="modal-title fw-bold">
-                <i class="bi bi-search text-primary me-2"></i>
-                Kiểm tra tình trạng xe khi trả — Đơn #{{ selectedItem?.id }}
-              </h5>
+              <h5 class="modal-title">Kiểm tra xe khi trả — Đơn #{{ selectedItem?.id }}</h5>
               <span v-if="selectedItem" class="small text-secondary">
-                {{ selectedItem.vehicle?.tenXe }} ({{ selectedItem.vehicle?.bienSo }}) · Khách:
-                <strong>{{ selectedItem.customer?.hoTen }}</strong>
+                {{ selectedItem.vehicle?.tenXe }} · <span class="mr-mono">{{ selectedItem.vehicle?.bienSo }}</span> ·
+                {{ selectedItem.customer?.hoTen }}
               </span>
             </div>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
 
           <div class="modal-body">
-            <div v-if="modalError" class="alert alert-danger small rounded-3">
-              <i class="bi bi-exclamation-triangle me-1"></i>{{ modalError }}
-            </div>
-            <div v-if="modalSuccess" class="alert alert-success small rounded-3">
-              <i class="bi bi-check-circle me-1"></i>{{ modalSuccess }}
-            </div>
+            <div v-if="modalError" class="alert alert-danger small">{{ modalError }}</div>
+            <div v-if="modalSuccess" class="alert alert-success small">{{ modalSuccess }}</div>
 
             <div v-if="selectedItem" class="row g-4">
-              <!-- Cột trái: Đối chiếu thông số lúc bàn giao (handover.giao_xe) -->
+              <!-- Cột trái: Thông số lúc bàn giao -->
               <div class="col-12 col-lg-5">
-                <div class="card bg-light border rounded-4 h-100">
-                  <div class="card-header bg-white py-3">
-                    <h6 class="fw-bold mb-0 text-primary">
-                      <i class="bi bi-file-earmark-check me-1"></i>Thông số lúc bàn giao (Đối chiếu)
-                    </h6>
+                <div class="bg-light rounded-3 p-3 h-100 small" style="border: 1px solid var(--hairline);">
+                  <h6 class="fw-semibold mb-3">Thông số lúc bàn giao (đối chiếu)</h6>
+
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="text-secondary">Thời gian thuê</span>
+                    <strong class="mr-mono text-end">{{ dinhDangNgayGio(selectedItem.start_date) }} → {{ dinhDangNgayGio(selectedItem.end_date) }}</strong>
                   </div>
-                  <div class="card-body small">
+
+                  <template v-if="giaoXeInfo">
+                    <div class="d-flex justify-content-between pt-2 mb-2" style="border-top: 1px solid var(--hairline);">
+                      <span class="text-secondary">Số km (ODO) lúc giao</span>
+                      <strong class="mr-mono text-dark">{{ dinhDangSo(giaoXeInfo.so_km_nhan) }} km</strong>
+                    </div>
                     <div class="d-flex justify-content-between mb-2">
-                      <span class="text-secondary">Thời gian thuê dự kiến:</span>
-                      <strong class="text-end">{{ dinhDangNgayGio(selectedItem.start_date) }} → {{ dinhDangNgayGio(selectedItem.end_date) }}</strong>
+                      <span class="text-secondary">Mức xăng lúc giao</span>
+                      <strong class="mr-mono text-dark">{{ giaoXeInfo.muc_xang_nhan || 'Chưa ghi' }}</strong>
                     </div>
+                    <div class="mb-2">
+                      <span class="text-secondary d-block mb-1">Phụ kiện đã giao</span>
+                      <div v-if="giaoXeInfo.phu_kien_giao?.length" class="d-flex flex-wrap gap-1">
+                        <span v-for="(pk, idx) in giaoXeInfo.phu_kien_giao" :key="idx" class="mr-plate">{{ pk }}</span>
+                      </div>
+                      <span v-else class="text-secondary">Không ghi nhận</span>
+                    </div>
+                    <div class="mb-2">
+                      <span class="text-secondary d-block mb-1">Tình trạng lúc giao</span>
+                      <div class="bg-white rounded-2 p-2" style="border: 1px solid var(--hairline);">
+                        {{ giaoXeInfo.tinh_trang_nhan || 'Không có ghi chú.' }}
+                      </div>
+                    </div>
+                    <div v-if="giaoXeInfo.hinh_anh_nhan" class="mt-2">
+                      <span class="text-secondary d-block mb-1">Ảnh lúc giao</span>
+                      <img
+                        :src="giaoXeInfo.hinh_anh_nhan"
+                        alt="Ảnh xe lúc giao"
+                        class="img-fluid rounded-2 w-100"
+                        style="max-height: 180px; object-fit: contain; border: 1px solid var(--hairline);"
+                      />
+                    </div>
+                  </template>
+                  <div v-else class="alert alert-warning small mt-2 mb-0">
+                    Đơn chưa có biên bản giao chi tiết. Nhân viên vẫn có thể lưu kết quả kiểm tra lúc trả.
+                  </div>
 
-                    <template v-if="giaoXeInfo">
-                      <div class="d-flex justify-content-between border-top pt-2 mb-2">
-                        <span class="text-secondary">Số km (ODO) lúc giao:</span>
-                        <strong class="fs-6 text-dark">{{ dinhDangSo(giaoXeInfo.so_km_nhan) }} km</strong>
-                      </div>
-                      <div class="d-flex justify-content-between mb-2">
-                        <span class="text-secondary">Mức xăng lúc giao:</span>
-                        <strong class="fs-6 text-dark">{{ giaoXeInfo.muc_xang_nhan || 'Chưa ghi' }}</strong>
-                      </div>
-                      <div class="mb-2">
-                        <span class="text-secondary d-block mb-1">Phụ kiện đã bàn giao:</span>
-                        <div v-if="giaoXeInfo.phu_kien_giao?.length" class="d-flex flex-wrap gap-1">
-                          <span
-                            v-for="(pk, idx) in giaoXeInfo.phu_kien_giao"
-                            :key="idx"
-                            class="badge bg-white text-dark border"
-                          >
-                            {{ pk }}
-                          </span>
-                        </div>
-                        <span v-else class="text-muted">Không có danh sách phụ kiện.</span>
-                      </div>
-                      <div class="mb-2">
-                        <span class="text-secondary d-block mb-1">Tình trạng lúc giao:</span>
-                        <div class="bg-white border rounded p-2">
-                          {{ giaoXeInfo.tinh_trang_nhan || 'Không có ghi chú.' }}
-                        </div>
-                      </div>
-                      <div v-if="giaoXeInfo.hinh_anh_nhan" class="mt-2">
-                        <span class="text-secondary d-block mb-1">Ảnh lúc giao:</span>
-                        <img
-                          :src="giaoXeInfo.hinh_anh_nhan"
-                          alt="Ảnh xe lúc giao"
-                          class="img-fluid rounded border w-100"
-                          style="max-height: 180px; object-fit: contain;"
-                        />
-                      </div>
-                    </template>
-                    <div v-else class="alert alert-warning small mt-2 mb-0">
-                      Đơn này chưa có biên bản giao xe chi tiết (bàn giao nhanh). Vẫn có thể ghi nhận thông số lúc trả bình thường.
-                    </div>
-
-                    <div v-if="selectedItem.ghi_chu" class="border-top pt-2 mt-3">
-                      <span class="text-secondary d-block mb-1">Ghi chú đơn / Khách báo trả:</span>
-                      <div class="bg-white border rounded p-2" style="white-space: pre-line;">{{ selectedItem.ghi_chu }}</div>
-                    </div>
+                  <div v-if="selectedItem.ghi_chu" class="pt-2 mt-3" style="border-top: 1px solid var(--hairline);">
+                    <span class="text-secondary d-block mb-1">Ghi chú đơn / Khách báo trả</span>
+                    <div class="bg-white rounded-2 p-2" style="border: 1px solid var(--hairline); white-space: pre-line;">{{ selectedItem.ghi_chu }}</div>
                   </div>
                 </div>
               </div>
 
-              <!-- Cột phải: Form ghi nhận kiểm tra xe lúc trả -->
+              <!-- Cột phải: Form kiểm tra xe lúc trả -->
               <div class="col-12 col-lg-7">
                 <form v-on:submit.prevent="luuKiemTraTraXe()">
                   <div class="row g-3">
                     <div class="col-12 col-sm-6">
-                      <label class="form-label fw-bold small">Số km (ODO) lúc trả <span class="text-danger">*</span></label>
+                      <label class="form-label">Số km (ODO) lúc trả <span class="text-danger">*</span></label>
                       <div class="input-group">
                         <input
                           v-model.number="form_tra.so_km_tra"
                           type="number"
-                          class="form-control"
+                          class="form-control mr-mono"
                           :min="giaoXeInfo?.so_km_nhan ?? 0"
                           required
                         />
                         <span class="input-group-text">km</span>
                       </div>
-                      <div v-if="quangDuongDaDi !== null" class="form-text text-primary fw-medium">
-                        Quãng đường đã di chuyển: {{ dinhDangSo(quangDuongDaDi) }} km
+                      <div v-if="quangDuongDaDi !== null" class="form-text mr-mono">
+                        Quãng đường đã đi: {{ dinhDangSo(quangDuongDaDi) }} km
                       </div>
                     </div>
 
                     <div class="col-12 col-sm-6">
-                      <label class="form-label fw-bold small">Mức xăng lúc trả <span class="text-danger">*</span></label>
-                      <select v-model="form_tra.muc_xang_tra" class="form-select" required>
+                      <label class="form-label">Mức xăng lúc trả <span class="text-danger">*</span></label>
+                      <select v-model="form_tra.muc_xang_tra" class="form-select mr-mono" required>
                         <option v-for="muc in cacMucXang" :key="muc" :value="muc">{{ muc }}</option>
                       </select>
-                      <div v-if="canhBaoThieuXang" class="form-text text-warning fw-semibold">
-                        <i class="bi bi-fuel-pump me-1"></i>Thấp hơn mức xăng lúc giao ({{ giaoXeInfo?.muc_xang_nhan }})!
+                      <div v-if="canhBaoThieuXang" class="form-text text-primary">
+                        Thấp hơn mức xăng lúc giao ({{ giaoXeInfo?.muc_xang_nhan }})
                       </div>
                     </div>
 
                     <div class="col-12">
-                      <label class="form-label fw-bold small d-block">Phụ kiện hoàn trả <span class="text-danger">*</span></label>
-                      <div class="d-flex gap-3">
+                      <label class="form-label d-block">Phụ kiện hoàn trả <span class="text-danger">*</span></label>
+                      <div class="d-flex gap-4">
                         <div class="form-check">
                           <input id="pkDuTrue" v-model="form_tra.phu_kien_tra_du" :value="true" class="form-check-input" type="radio" />
-                          <label class="form-check-label small" for="pkDuTrue">Hoàn trả đầy đủ phụ kiện</label>
+                          <label class="form-check-label small" for="pkDuTrue">Hoàn trả đầy đủ</label>
                         </div>
                         <div class="form-check">
                           <input id="pkDuFalse" v-model="form_tra.phu_kien_tra_du" :value="false" class="form-check-input" type="radio" />
-                          <label class="form-check-label small text-danger" for="pkDuFalse">Thiếu / hư hỏng phụ kiện</label>
+                          <label class="form-check-label small text-primary" for="pkDuFalse">Thiếu hoặc hư hỏng</label>
                         </div>
                       </div>
                     </div>
 
                     <div class="col-12">
-                      <label class="form-label fw-bold small">Ghi chú tình trạng ngoại quan &amp; kỹ thuật khi trả</label>
+                      <label class="form-label">Ghi chú tình trạng khi trả</label>
                       <textarea
                         v-model="form_tra.tinh_trang_tra"
                         rows="3"
                         class="form-control"
-                        placeholder="VD: Xe sạch đẹp, thiếu 1 mức xăng / trầy xước nhẹ yếm phải..."
+                        placeholder="Ghi chú ngoại quan, kỹ thuật, trầy xước hoặc mức xăng"
                       ></textarea>
                     </div>
 
                     <div class="col-12">
-                      <label class="form-label fw-bold small">Ảnh chụp hiện trạng lúc trả (tối đa 4MB)</label>
+                      <label class="form-label">Ảnh hiện trạng lúc trả (tối đa 4MB)</label>
                       <input ref="returnFileInput" type="file" class="form-control" accept="image/*" v-on:change="onChonAnhTra" />
-                      <div v-if="previewAnhTra || form_tra.hinh_anh_tra" class="mt-2 border rounded-3 p-2 bg-light text-center">
+                      <div v-if="previewAnhTra || form_tra.hinh_anh_tra" class="mt-2 rounded-3 p-2 bg-light text-center" style="border: 1px solid var(--hairline);">
                         <img
                           :src="previewAnhTra || form_tra.hinh_anh_tra"
                           alt="Ảnh trả xe"
-                          class="img-fluid rounded"
+                          class="img-fluid rounded-2"
                           style="max-height: 160px; object-fit: contain;"
                         />
                       </div>
                     </div>
 
                     <div class="col-12">
-                      <label class="form-label fw-bold small">Kết luận kiểm tra <span class="text-danger">*</span></label>
+                      <label class="form-label">Kết luận kiểm tra <span class="text-danger">*</span></label>
                       <select v-model="form_tra.ket_luan_kiem_tra" class="form-select" required>
-                        <option value="binh_thuong">Bình thường — Tự động hoàn tất đơn (COMPLETED) và mở lại xe</option>
-                        <option value="phat_sinh_phu_phi">Phát sinh phụ phí — Chuyển sang ghi nhận &amp; thu phụ phí (PB17)</option>
-                        <option value="hu_hong_can_bao_tri">Hư hỏng cần bảo trì — Thu đền bù &amp; tự chuyển xe sang Bảo trì</option>
+                        <option value="binh_thuong">Bình thường — Tự động hoàn tất đơn và mở lại xe</option>
+                        <option value="phat_sinh_phu_phi">Phát sinh phụ phí — Chuyển sang thu phụ phí</option>
+                        <option value="hu_hong_can_bao_tri">Hư hỏng cần bảo trì — Thu đền bù và chuyển xe bảo trì</option>
                       </select>
                     </div>
 
-                    <div class="col-12 d-flex flex-wrap justify-content-end gap-2 pt-2">
-                      <button type="submit" class="btn btn-primary px-4 fw-semibold shadow-sm" :disabled="isSubmitting">
+                    <div class="col-12 d-flex justify-content-end pt-2">
+                      <button type="submit" class="btn btn-primary" :disabled="isSubmitting">
                         <span v-if="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
-                        <i v-else class="bi bi-save me-1"></i>
                         Lưu kết quả kiểm tra
                       </button>
                     </div>
                   </div>
                 </form>
 
-                <!-- Khu vực gợi ý phụ phí tự động sau khi lưu kiểm tra -->
-                <div v-if="inspectResult" class="card border-warning mt-4 rounded-4">
-                  <div class="card-header bg-warning-subtle d-flex justify-content-between align-items-center py-2">
-                    <strong class="small text-warning-emphasis">
-                      <i class="bi bi-lightbulb me-1"></i>
+                <!-- Gợi ý phụ phí tự động -->
+                <div v-if="inspectResult" class="card mt-4">
+                  <div class="card-header d-flex justify-content-between align-items-center py-2">
+                    <span class="small fw-medium">
                       Gợi ý phụ phí tự động ({{ inspectResult.goi_y_phu_phi?.length || 0 }} khoản)
-                    </strong>
-                    <span v-if="inspectResult.handover?.tra_xe?.so_gio_tre > 0" class="badge bg-danger">
+                    </span>
+                    <span v-if="inspectResult.handover?.tra_xe?.so_gio_tre > 0" class="mr-status mr-status--err">
                       Trễ {{ inspectResult.handover.tra_xe.so_gio_tre }} giờ
                     </span>
                   </div>
@@ -394,11 +360,11 @@
                         v-for="(goiY, idx) in inspectResult.goi_y_phu_phi"
                         :key="idx"
                         class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 py-2"
-                        :class="{ 'border-top': idx > 0 }"
+                        :style="idx > 0 ? 'border-top: 1px solid var(--hairline);' : ''"
                       >
                         <div class="small">
-                          <strong>{{ goiY.ten_phu_phi }}</strong>
-                          <div class="text-secondary">{{ goiY.ghi_chu }}</div>
+                          <strong class="d-block">{{ goiY.ten_phu_phi }}</strong>
+                          <span class="text-secondary">{{ goiY.ghi_chu }}</span>
                         </div>
                         <div class="d-flex align-items-center gap-2">
                           <input
@@ -406,7 +372,7 @@
                             type="number"
                             min="1000"
                             step="1000"
-                            class="form-control form-control-sm"
+                            class="form-control form-control-sm mr-mono"
                             style="width: 130px;"
                             placeholder="Nhập số tiền"
                             :disabled="goiY.da_them"
@@ -418,31 +384,26 @@
                             :disabled="isSubmitting || goiY.da_them || !goiY.so_tien_nhap || goiY.so_tien_nhap < 1000"
                             v-on:click="themNhanhPhuPhiTuGoiY(goiY)"
                           >
-                            <i :class="goiY.da_them ? 'bi bi-check-lg me-1' : 'bi bi-plus-lg me-1'"></i>
-                            {{ goiY.da_them ? 'Đã thêm' : '1-click thêm' }}
+                            {{ goiY.da_them ? 'Đã thêm' : 'Thêm nhanh' }}
                           </button>
                         </div>
                       </div>
                     </div>
                     <p v-else class="small text-secondary mb-2">
-                      Không phát hiện phụ phí tự động (quá giờ / thiếu xăng / thiếu phụ kiện). Bạn vẫn có thể mở bảng phụ phí để nhập tay hoặc chốt hoàn tất ngay.
+                      Không phát hiện phụ phí tự động. Có thể mở bảng phụ phí để nhập tay hoặc chốt hoàn tất ngay.
                     </p>
 
-                    <div class="d-flex flex-wrap justify-content-end gap-2 border-top pt-3 mt-2">
-                      <button
-                        type="button"
-                        class="btn btn-warning btn-sm fw-semibold"
-                        v-on:click="chuyenSangPhuPhi()"
-                      >
-                        <i class="bi bi-qr-code me-1"></i>Mở thanh toán phụ phí (PB17)
+                    <div class="d-flex flex-wrap justify-content-end gap-2 pt-3 mt-2" style="border-top: 1px solid var(--hairline);">
+                      <button type="button" class="btn btn-outline-secondary btn-sm" v-on:click="chuyenSangPhuPhi()">
+                        Mở thanh toán phụ phí
                       </button>
                       <button
                         type="button"
-                        class="btn btn-success btn-sm fw-semibold"
+                        class="btn btn-ink btn-sm"
                         :disabled="isSubmitting"
                         v-on:click="chotHoanTatDon(selectedItem, true)"
                       >
-                        <i class="bi bi-check2-all me-1"></i>Chốt hoàn tất (không thu thêm phí)
+                        Chốt hoàn tất không thu phí
                       </button>
                     </div>
                   </div>
@@ -452,19 +413,13 @@
           </div>
 
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary px-4 shadow-sm" data-bs-dismiss="modal">Đóng</button>
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Modal Xử Lý Phụ Phí (PB17 — Kiều Văn Quốc) -->
-    <XuLyPhuPhiModal
-      ref="phuPhiModal"
-      modal-id="staffReturnSurchargeModal"
-      mode="staff"
-      v-on:updated="onPhuPhiUpdated"
-    />
+    <XuLyPhuPhiModal ref="phuPhiModal" modal-id="staffReturnSurchargeModal" mode="staff" v-on:updated="onPhuPhiUpdated" />
   </div>
 </template>
 

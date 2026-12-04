@@ -1,90 +1,88 @@
 <template>
-  <div class="container py-4 py-lg-5">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+  <div class="container py-4 py-lg-5 mr-enter">
+    <div class="mr-page-header">
       <div>
-        <p class="text-primary fw-semibold mb-1">VẬN HÀNH HỆ THỐNG</p>
-        <h1 class="h2 fw-bold mb-1">Quản lý đơn đặt xe</h1>
-        <p class="text-secondary mb-0">
-          Theo dõi toàn bộ đơn đặt xe, lập biên bản bàn giao 2 chiều, theo dõi trả xe và xử lý phụ phí.
-        </p>
+        <p class="mr-page-context">Vận hành đơn hàng</p>
+        <h1 class="mr-page-title">Quản lý đơn đặt xe</h1>
+        <p class="mr-page-subtitle">Theo dõi trạng thái đơn, lập biên bản bàn giao 2 chiều và xử lý phụ phí</p>
       </div>
       <div class="d-flex gap-2">
-        <router-link to="/quan-ly-tra-xe" class="btn btn-primary fw-semibold shadow-sm">
-          <i class="bi bi-clipboard-check me-1"></i>Trả xe &amp; Kiểm tra
+        <router-link to="/quan-ly-tra-xe" class="btn btn-ink">
+          Trả xe và kiểm tra
         </router-link>
-        <button type="button" class="btn btn-outline-primary shadow-sm" :disabled="isLoading" v-on:click="getBooking()">
+        <button type="button" class="btn btn-outline-secondary" :disabled="isLoading" v-on:click="getBooking()">
           <span v-if="isLoading" class="spinner-border spinner-border-sm me-2"></span>
-          <i v-else class="bi bi-arrow-clockwise me-2"></i>
+          <i v-else class="bi bi-arrow-clockwise me-1"></i>
           Làm mới
         </button>
       </div>
     </div>
 
-    <!-- Thẻ thống kê nhanh -->
+    <!-- Thẻ số liệu thuần -->
     <div class="row g-3 mb-4">
       <div class="col-6 col-md-4 col-lg-2">
-        <div class="card border shadow-sm rounded-4 p-3 h-100">
-          <span class="small text-secondary d-block mb-1">Tổng đơn</span>
-          <strong class="fs-3 fw-bold text-dark">{{ summary.total }}</strong>
+        <div class="mr-stat-card">
+          <span class="mr-stat-label">Tổng đơn</span>
+          <strong class="mr-stat-value">{{ summary.total }}</strong>
         </div>
       </div>
       <div class="col-6 col-md-4 col-lg-2">
-        <div class="card border shadow-sm rounded-4 p-3 h-100">
-          <span class="small text-secondary d-block mb-1">Chờ thanh toán</span>
-          <strong class="fs-3 fw-bold text-warning">{{ summary.PENDING_PAYMENT + summary.PAYMENT_MISMATCH }}</strong>
+        <div class="mr-stat-card">
+          <span class="mr-stat-label">Chờ thanh toán</span>
+          <strong class="mr-stat-value">{{ summary.PENDING_PAYMENT + summary.PAYMENT_MISMATCH }}</strong>
         </div>
       </div>
       <div class="col-6 col-md-4 col-lg-2">
-        <div class="card border shadow-sm rounded-4 p-3 h-100">
-          <span class="small text-secondary d-block mb-1">Đã thanh toán</span>
-          <strong class="fs-3 fw-bold text-primary">{{ summary.PAID }}</strong>
+        <div class="mr-stat-card">
+          <span class="mr-stat-label">Đã thanh toán</span>
+          <strong class="mr-stat-value">{{ summary.PAID }}</strong>
         </div>
       </div>
       <div class="col-6 col-md-4 col-lg-2">
-        <div class="card border shadow-sm rounded-4 p-3 h-100">
-          <span class="small text-secondary d-block mb-1">Đã xác nhận</span>
-          <strong class="fs-3 fw-bold text-success">{{ summary.CONFIRMED }}</strong>
+        <div class="mr-stat-card">
+          <span class="mr-stat-label">Đã xác nhận</span>
+          <strong class="mr-stat-value">{{ summary.CONFIRMED }}</strong>
         </div>
       </div>
       <div class="col-6 col-md-4 col-lg-2">
-        <div class="card border shadow-sm rounded-4 p-3 h-100">
-          <span class="small text-secondary d-block mb-1">Đang thuê</span>
-          <strong class="fs-3 fw-bold text-info">{{ summary.IN_PROGRESS }}</strong>
+        <div class="mr-stat-card">
+          <span class="mr-stat-label">Đang thuê</span>
+          <strong class="mr-stat-value">{{ summary.IN_PROGRESS }}</strong>
         </div>
       </div>
       <div class="col-6 col-md-4 col-lg-2">
-        <div class="card border shadow-sm rounded-4 p-3 h-100">
-          <span class="small text-secondary d-block mb-1">Hoàn thành / Hủy</span>
-          <strong class="fs-3 fw-bold text-secondary">{{ summary.COMPLETED + summary.CANCELLED + summary.EXPIRED }}</strong>
+        <div class="mr-stat-card">
+          <span class="mr-stat-label">Đã kết thúc</span>
+          <strong class="mr-stat-value">{{ summary.COMPLETED + summary.CANCELLED + summary.EXPIRED }}</strong>
         </div>
       </div>
     </div>
 
     <!-- Thông báo -->
-    <div v-if="toastMessage" class="alert rounded-4 mb-4 d-flex justify-content-between align-items-center" :class="toastType === 'success' ? 'alert-success' : 'alert-danger'" role="status">
+    <div v-if="toastMessage" class="alert mb-4 d-flex justify-content-between align-items-center" :class="toastType === 'success' ? 'alert-success' : 'alert-danger'" role="status">
       <span>{{ toastMessage }}</span>
       <button type="button" class="btn-close" v-on:click="toastMessage = ''"></button>
     </div>
 
     <!-- Card Danh sách đơn -->
-    <div class="card border-top border-0 border-4 border-primary shadow-sm rounded-4">
-      <div class="card-header bg-white py-3">
+    <div class="card">
+      <div class="card-header">
         <form class="row g-3 align-items-center" v-on:submit.prevent="timKiemDon">
-          <div class="col-12 col-lg-5">
+          <div class="col-12 col-lg-4">
             <div class="input-group">
-              <span class="input-group-text bg-light"><i class="bi bi-search text-secondary"></i></span>
-              <input v-model="tuKhoa" type="search" class="form-control" placeholder="Tìm mã đơn, THUEXE..., tên khách, SĐT, tên xe, biển số..." />
-              <button type="submit" class="btn btn-primary" :disabled="isLoading">Tìm</button>
+              <span class="input-group-text"><i class="bi bi-search"></i></span>
+              <input v-model="tuKhoa" type="search" class="form-control" placeholder="Tìm mã đơn, khách, biển số" />
+              <button type="submit" class="btn btn-ink" :disabled="isLoading">Tìm</button>
             </div>
           </div>
-          <div class="col-12 col-lg-7">
-            <div class="d-flex flex-wrap justify-content-lg-end gap-2">
+          <div class="col-12 col-lg-8 d-flex justify-content-lg-end">
+            <div class="mr-filter-group">
               <button
                 v-for="tab in cacTabTrangThai"
                 :key="tab.value"
                 type="button"
-                class="btn btn-sm rounded-pill px-3"
-                :class="boLocTrangThai === tab.value ? 'btn-primary fw-semibold' : 'btn-outline-secondary'"
+                class="mr-filter-btn"
+                :class="{ 'is-active': boLocTrangThai === tab.value }"
                 v-on:click="chonTrangThaiLoc(tab.value)"
               >
                 {{ tab.label }}
@@ -94,158 +92,142 @@
         </form>
       </div>
 
-      <div class="card-body">
+      <div class="card-body p-0">
         <div v-if="isLoading" class="text-center py-5">
-          <span class="spinner-border text-primary mb-2"></span>
-          <p class="text-secondary mb-0">Đang tải danh sách đơn đặt xe...</p>
+          <span class="spinner-border spinner-border-sm text-secondary mb-2"></span>
+          <p class="text-secondary small mb-0">Đang tải danh sách đơn</p>
         </div>
 
         <div v-else-if="listBooking.length" class="table-responsive">
-          <table class="table table-bordered table-striped table-hover align-middle mb-0">
-            <thead class="text-center text-nowrap table-light">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
               <tr>
                 <th>Đơn hàng</th>
                 <th>Khách hàng</th>
                 <th>Xe thuê</th>
-                <th>Thời gian thuê</th>
-                <th>Tổng tiền &amp; Phụ phí</th>
-                <th>Trạng thái &amp; Tiến độ</th>
-                <th>Thao tác</th>
+                <th>Thời gian</th>
+                <th class="text-end">Tổng tiền</th>
+                <th>Trạng thái</th>
+                <th class="text-end">Thao tác</th>
               </tr>
             </thead>
             <tbody>
-              <template v-for="(value, index) in listBooking" :key="index">
-                <tr>
-                  <td>
-                    <div class="fw-bold text-dark">#{{ value.id }}</div>
-                    <span class="badge bg-light text-secondary border font-monospace small">{{ value.transfer_code }}</span>
-                    <div class="small text-secondary mt-1">{{ dinhDangNgayGio(value.created_at) }}</div>
-                  </td>
-                  <td>
-                    <div class="fw-semibold">{{ value.customer?.hoTen || `User #${value.user_id}` }}</div>
-                    <div v-if="value.customer?.soDienThoai" class="small text-secondary">{{ value.customer.soDienThoai }}</div>
-                  </td>
-                  <td>
-                    <div class="fw-semibold">{{ value.vehicle?.tenXe || `Xe #${value.car_id}` }}</div>
-                    <div class="small text-secondary">
-                      {{ value.vehicle?.maXe }}
-                      <span v-if="value.vehicle?.bienSo"> · {{ value.vehicle.bienSo }}</span>
-                    </div>
-                  </td>
-                  <td class="small text-nowrap">
-                    <div>Nhận: <strong>{{ dinhDangNgayGio(value.start_date) }}</strong></div>
-                    <div>Trả: <strong>{{ dinhDangNgayGio(value.end_date) }}</strong></div>
-                  </td>
-                  <td class="text-end text-nowrap">
-                    <strong class="text-primary d-block">{{ dinhDangTien(value.total_amount) }}đ</strong>
-                    <span
-                      v-if="value.surcharge_summary?.chua_thanh_toan > 0"
-                      class="badge bg-danger-subtle text-danger-emphasis mt-1"
-                    >
-                      Phụ phí nợ: {{ dinhDangTien(value.surcharge_summary.chua_thanh_toan) }}đ
-                    </span>
-                    <span
-                      v-else-if="value.surcharge_summary?.tong_phu_phi > 0"
-                      class="badge bg-success-subtle text-success-emphasis mt-1"
-                    >
-                      Phụ phí đã thu: {{ dinhDangTien(value.surcharge_summary.tong_phu_phi) }}đ
-                    </span>
-                  </td>
-                  <td class="text-center">
-                    <span class="badge rounded-pill px-3 py-2" :class="layBadgeClass(value.status)">
-                      {{ dinhDangTrangThai(value.status) }}
-                    </span>
-                    <div class="d-flex flex-column align-items-center gap-1 mt-1">
-                      <span
-                        v-if="value.status === 'CONFIRMED' && value.handover_summary?.nv_xac_nhan_giao && !value.handover_summary?.kh_xac_nhan_nhan"
-                        class="badge bg-warning-subtle text-warning-emphasis"
-                      >
-                        Chờ KH xác nhận nhận xe
-                      </span>
-                      <span
-                        v-if="value.status === 'IN_PROGRESS' && value.handover_summary?.da_kiem_tra_tra_xe"
-                        class="badge bg-info-subtle text-info-emphasis"
-                      >
-                        Đã kiểm tra trả xe
-                      </span>
-                      <span
-                        v-else-if="value.status === 'IN_PROGRESS' && value.handover_summary?.kh_yeu_cau_tra"
-                        class="badge bg-primary-subtle text-primary-emphasis"
-                      >
-                        KH đã báo trả xe
-                      </span>
-                    </div>
-                    <div v-if="value.ghi_chu" class="small text-secondary mt-1">{{ value.ghi_chu }}</div>
-                  </td>
-                  <td class="text-center text-nowrap">
-                    <!-- PB14: Lập biên bản bàn giao 2 chiều cho đơn PAID / CONFIRMED -->
-                    <button
-                      v-if="value.status === 'PAID' || value.status === 'CONFIRMED'"
-                      type="button"
-                      class="btn btn-primary btn-sm me-1 shadow-sm"
-                      :disabled="isSubmitting"
-                      v-on:click="moModalBanGiao(value)"
-                    >
-                      <i class="bi bi-clipboard2-check me-1"></i>
-                      {{ value.handover_summary?.nv_xac_nhan_giao ? 'Sửa biên bản giao' : 'Bàn giao xe' }}
-                    </button>
+              <tr v-for="(value, index) in listBooking" :key="value.id || index">
+                <td class="small">
+                  <div class="fw-medium mr-mono text-dark mb-1">#{{ value.id }}</div>
+                  <span class="mr-plate">{{ value.transfer_code }}</span>
+                </td>
+                <td class="small">
+                  <div class="fw-medium text-dark">{{ value.customer?.hoTen || `User #${value.user_id}` }}</div>
+                  <div v-if="value.customer?.soDienThoai" class="mr-mono text-secondary">{{ value.customer.soDienThoai }}</div>
+                </td>
+                <td class="small">
+                  <div class="fw-medium text-dark">{{ value.vehicle?.tenXe || `Xe #${value.car_id}` }}</div>
+                  <div class="mr-mono text-secondary">
+                    {{ value.vehicle?.maXe }}<span v-if="value.vehicle?.bienSo"> · {{ value.vehicle.bienSo }}</span>
+                  </div>
+                </td>
+                <td class="small mr-mono text-nowrap">
+                  <div>{{ dinhDangNgayGio(value.start_date) }}</div>
+                  <div class="text-secondary">{{ dinhDangNgayGio(value.end_date) }}</div>
+                </td>
+                <td class="text-end text-nowrap">
+                  <strong class="mr-mono text-dark d-block">{{ dinhDangTien(value.total_amount) }}đ</strong>
+                  <span v-if="value.surcharge_summary?.chua_thanh_toan > 0" class="small mr-mono text-primary">
+                    +{{ dinhDangTien(value.surcharge_summary.chua_thanh_toan) }}đ chưa thu
+                  </span>
+                  <span v-else-if="value.surcharge_summary?.tong_phu_phi > 0" class="small mr-mono text-secondary">
+                    +{{ dinhDangTien(value.surcharge_summary.tong_phu_phi) }}đ phụ phí
+                  </span>
+                </td>
+                <td class="small">
+                  <span class="mr-status" :class="layStatusClass(value.status)">
+                    {{ dinhDangTrangThai(value.status) }}
+                  </span>
+                  <div
+                    v-if="value.status === 'CONFIRMED' && value.handover_summary?.nv_xac_nhan_giao && !value.handover_summary?.kh_xac_nhan_nhan"
+                    class="text-secondary mt-1"
+                    style="font-size: 12px;"
+                  >
+                    Chờ khách xác nhận nhận xe
+                  </div>
+                  <div
+                    v-else-if="value.status === 'IN_PROGRESS' && value.handover_summary?.da_kiem_tra_tra_xe"
+                    class="text-secondary mt-1"
+                    style="font-size: 12px;"
+                  >
+                    Đã kiểm tra trả xe
+                  </div>
+                  <div
+                    v-else-if="value.status === 'IN_PROGRESS' && value.handover_summary?.kh_yeu_cau_tra"
+                    class="text-primary mt-1"
+                    style="font-size: 12px;"
+                  >
+                    Khách đã báo trả xe
+                  </div>
+                </td>
+                <td class="text-end text-nowrap">
+                  <button
+                    v-if="value.status === 'PAID' || value.status === 'CONFIRMED'"
+                    type="button"
+                    class="btn btn-primary btn-sm me-1"
+                    :disabled="isSubmitting"
+                    v-on:click="moModalBanGiao(value)"
+                  >
+                    {{ value.handover_summary?.nv_xac_nhan_giao ? 'Sửa biên bản' : 'Bàn giao xe' }}
+                  </button>
 
-                    <!-- PB15-16 & PB17: Kiểm tra trả xe & Phụ phí cho đơn IN_PROGRESS -->
-                    <router-link
-                      v-if="value.status === 'IN_PROGRESS'"
-                      to="/quan-ly-tra-xe"
-                      class="btn btn-info text-white btn-sm me-1 shadow-sm"
-                    >
-                      <i class="bi bi-clipboard-check me-1"></i>Kiểm tra trả
-                    </router-link>
-                    <button
-                      v-if="value.status === 'IN_PROGRESS' || (value.surcharge_summary?.count > 0)"
-                      type="button"
-                      class="btn btn-outline-warning btn-sm me-1 shadow-sm"
-                      v-on:click="moModalPhuPhi(value)"
-                    >
-                      <i class="bi bi-receipt me-1"></i>Phụ phí
-                    </button>
-
-                    <!-- Xem biên bản cho đơn IN_PROGRESS / COMPLETED -->
-                    <button
-                      v-if="['IN_PROGRESS', 'COMPLETED'].includes(value.status) && value.handover_summary"
-                      type="button"
-                      class="btn btn-outline-secondary btn-sm me-1 shadow-sm"
-                      title="Xem biên bản giao nhận"
-                      v-on:click="moModalBanGiao(value)"
-                    >
-                      <i class="bi bi-file-earmark-text"></i>
-                    </button>
-
-                    <button
-                      v-if="!daKetThuc(value.status)"
-                      type="button"
-                      class="btn btn-warning btn-sm shadow-sm"
-                      data-bs-toggle="modal"
-                      data-bs-target="#editStaffBookingModal"
-                      v-on:click="Object.assign(edit_booking, { id: value.id, transfer_code: value.transfer_code, status: value.status === 'PAID' ? 'CONFIRMED' : value.status, ghi_chu: value.ghi_chu || '' })"
-                    >
-                      Cập nhật
-                    </button>
-                    <span v-else-if="!value.handover_summary && !(value.surcharge_summary?.count > 0)" class="small text-muted fst-italic">
-                      {{ value.status === 'EXPIRED' ? 'Đã hết hạn' : 'Đã kết thúc' }}
-                    </span>
-                  </td>
-                </tr>
-              </template>
+                  <router-link
+                    v-if="value.status === 'IN_PROGRESS'"
+                    to="/quan-ly-tra-xe"
+                    class="btn btn-ink btn-sm me-1"
+                  >
+                    Kiểm tra trả
+                  </router-link>
+                  <button
+                    v-if="value.status === 'IN_PROGRESS' || (value.surcharge_summary?.count > 0)"
+                    type="button"
+                    class="btn btn-outline-secondary btn-sm me-1"
+                    v-on:click="moModalPhuPhi(value)"
+                  >
+                    Phụ phí
+                  </button>
+                  <button
+                    v-if="['IN_PROGRESS', 'COMPLETED'].includes(value.status) && value.handover_summary"
+                    type="button"
+                    class="btn btn-outline-secondary btn-sm me-1"
+                    title="Xem biên bản giao nhận"
+                    v-on:click="moModalBanGiao(value)"
+                  >
+                    <i class="bi bi-file-earmark-text"></i>
+                  </button>
+                  <button
+                    v-if="!daKetThuc(value.status)"
+                    type="button"
+                    class="btn btn-outline-secondary btn-sm"
+                    data-bs-toggle="modal"
+                    data-bs-target="#editStaffBookingModal"
+                    v-on:click="Object.assign(edit_booking, { id: value.id, transfer_code: value.transfer_code, status: value.status === 'PAID' ? 'CONFIRMED' : value.status, ghi_chu: value.ghi_chu || '' })"
+                  >
+                    Sửa
+                  </button>
+                  <span v-else-if="!value.handover_summary && !(value.surcharge_summary?.count > 0)" class="small text-secondary">
+                    {{ value.status === 'EXPIRED' ? 'Hết hạn' : 'Kết thúc' }}
+                  </span>
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>
 
-        <div v-else class="text-center py-5 text-secondary">
+        <div v-else class="text-center py-5 text-secondary small">
           Không tìm thấy đơn đặt xe nào phù hợp.
         </div>
       </div>
 
-      <div v-if="pagination.last_page > 1" class="card-footer bg-light d-flex justify-content-between align-items-center">
-        <span class="small text-secondary">
-          Trang <strong>{{ pagination.current_page }}</strong> / {{ pagination.last_page }} (Tổng {{ pagination.total }} đơn)
+      <div v-if="pagination.last_page > 1" class="card-footer d-flex justify-content-between align-items-center">
+        <span class="small text-secondary mr-mono">
+          Trang {{ pagination.current_page }} / {{ pagination.last_page }} · {{ pagination.total }} đơn
         </span>
         <div class="d-flex gap-2">
           <button type="button" class="btn btn-sm btn-outline-secondary" :disabled="pagination.current_page <= 1" v-on:click="chuyenTrang(pagination.current_page - 1)">
@@ -258,61 +240,48 @@
       </div>
     </div>
 
-    <!-- Modal Cập Nhật Trạng Thái (Bootstrap 5) -->
+    <!-- Modal Cập Nhật Trạng Thái -->
     <div class="modal fade" id="editStaffBookingModal" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title fw-bold">Cập nhật đơn #{{ edit_booking.id }} ({{ edit_booking.transfer_code }})</h5>
+            <h5 class="modal-title">Cập nhật đơn #{{ edit_booking.id }}</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body">
             <div class="mb-3">
-              <label class="form-label fw-bold">Trạng thái mới</label>
+              <label class="form-label">Trạng thái mới</label>
               <select v-model="edit_booking.status" class="form-select">
                 <option value="CONFIRMED">CONFIRMED — Đã xác nhận đơn</option>
                 <option value="IN_PROGRESS">IN_PROGRESS — Đang giao xe / Đang thuê</option>
-                <option value="COMPLETED">COMPLETED — Hoàn thành chuyến thuê (Mở lại xe)</option>
+                <option value="COMPLETED">COMPLETED — Hoàn thành chuyến thuê</option>
                 <option value="PAID">PAID — Đã thanh toán</option>
-                <option value="CANCELLED">CANCELLED — Hủy đơn (Tự động mở lại xe)</option>
+                <option value="CANCELLED">CANCELLED — Hủy đơn</option>
               </select>
             </div>
-            <div class="mb-3">
-              <label class="form-label fw-bold">Ghi chú vận hành / Lý do hủy</label>
-              <textarea v-model="edit_booking.ghi_chu" rows="3" class="form-control" placeholder="Nhập ghi chú xử lý hoặc lý do hủy đơn..."></textarea>
+            <div class="mb-2">
+              <label class="form-label">Ghi chú vận hành</label>
+              <textarea v-model="edit_booking.ghi_chu" rows="3" class="form-control" placeholder="Nhập ghi chú xử lý hoặc lý do hủy"></textarea>
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary px-4 shadow-sm" data-bs-dismiss="modal">Hủy</button>
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
             <button
               type="button"
-              class="btn btn-primary px-4 shadow-sm"
+              class="btn btn-primary"
               :disabled="isSubmitting"
               data-bs-dismiss="modal"
               v-on:click="editBooking()"
             >
-              Cập Nhật
+              Cập nhật
             </button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Modal Bàn Giao Xe 2 Chiều (PB14 — Nguyễn Văn Tài) -->
-    <NhanXeModal
-      ref="nhanXeModal"
-      modal-id="staffHandoverModal"
-      mode="staff"
-      v-on:updated="onModalUpdated"
-    />
-
-    <!-- Modal Xử Lý Phụ Phí (PB17 — Kiều Văn Quốc) -->
-    <XuLyPhuPhiModal
-      ref="phuPhiModal"
-      modal-id="staffBookingSurchargeModal"
-      mode="staff"
-      v-on:updated="onModalUpdated"
-    />
+    <NhanXeModal ref="nhanXeModal" modal-id="staffHandoverModal" mode="staff" v-on:updated="onModalUpdated" />
+    <XuLyPhuPhiModal ref="phuPhiModal" modal-id="staffBookingSurchargeModal" mode="staff" v-on:updated="onModalUpdated" />
   </div>
 </template>
 
@@ -493,12 +462,12 @@ export default {
       }
       return map[status] || status
     },
-    layBadgeClass(status) {
-      if (['PAID', 'CONFIRMED', 'COMPLETED'].includes(status)) return 'bg-success-subtle text-success-emphasis'
-      if (status === 'IN_PROGRESS') return 'bg-info-subtle text-info-emphasis'
-      if (status === 'PENDING_PAYMENT') return 'bg-warning-subtle text-warning-emphasis'
-      if (status === 'PAYMENT_MISMATCH') return 'bg-danger-subtle text-danger-emphasis'
-      return 'bg-secondary-subtle text-secondary-emphasis'
+    layStatusClass(status) {
+      if (['PAID', 'COMPLETED'].includes(status)) return 'mr-status--ok'
+      if (['CONFIRMED', 'IN_PROGRESS'].includes(status)) return 'mr-status--live'
+      if (status === 'PENDING_PAYMENT') return 'mr-status--warn'
+      if (status === 'PAYMENT_MISMATCH') return 'mr-status--err'
+      return 'mr-status--muted'
     },
     dinhDangTien(gia) {
       return new Intl.NumberFormat('vi-VN').format(gia || 0)

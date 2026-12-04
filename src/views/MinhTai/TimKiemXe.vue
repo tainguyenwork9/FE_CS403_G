@@ -1,25 +1,28 @@
 <template>
-  <div class="container py-4 py-lg-5">
-    <div class="mb-4">
-      <p class="text-primary fw-semibold mb-1">KHÁM PHÁ ĐỘI XE</p>
-      <h1 class="h2 fw-bold mb-1">Tìm chiếc xe phù hợp với bạn</h1>
-      <p class="text-secondary mb-0">Lọc theo nhu cầu để tìm được người bạn đồng hành cho hành trình tiếp theo.</p>
+  <div class="container py-4 py-lg-5 mr-enter">
+    <div class="mr-page-header">
+      <div>
+        <p class="mr-page-context">Đội xe MotoRent</p>
+        <h1 class="mr-page-title">Tìm xe máy sẵn sàng</h1>
+        <p class="mr-page-subtitle">Lọc theo loại xe, hãng và mức giá theo ngày 24 giờ</p>
+      </div>
+      <span class="mr-mono text-secondary" style="font-size: 13px;">
+        {{ xeDaLoc.length }} xe phù hợp
+      </span>
     </div>
 
     <div class="row g-4 align-items-start">
       <aside class="col-12 col-lg-3">
-        <div class="card border-top border-0 border-4 border-primary shadow-sm rounded-4">
-          <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
-            <h5 class="card-title mb-0 fw-bold">
-              <i class="bi bi-sliders2 me-2 text-primary"></i>Bộ lọc
-            </h5>
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="h6 mb-0">Bộ lọc</h2>
             <button type="button" class="btn btn-link btn-sm text-primary text-decoration-none p-0" v-on:click="datLaiBoLoc">
               Đặt lại
             </button>
           </div>
           <div class="card-body">
             <div class="mb-3">
-              <label class="form-label fw-bold">Loại xe</label>
+              <label class="form-label">Loại xe</label>
               <select v-model="loaiXe" class="form-select">
                 <option value="Tat ca">Tất cả loại xe</option>
                 <option v-for="loai in danhSachLoaiXe" :key="loai" :value="loai">{{ loai }}</option>
@@ -27,7 +30,7 @@
             </div>
 
             <div class="mb-3">
-              <label class="form-label fw-bold">Hãng xe</label>
+              <label class="form-label">Hãng xe</label>
               <select v-model="hangXe" class="form-select">
                 <option value="Tat ca">Tất cả hãng xe</option>
                 <option v-for="hang in danhSachHangXe" :key="hang" :value="hang">{{ hang }}</option>
@@ -36,11 +39,11 @@
 
             <div>
               <div class="d-flex justify-content-between align-items-center mb-2">
-                <label class="form-label fw-bold mb-0">Giá thuê tối đa</label>
-                <span class="small text-primary fw-semibold">{{ dinhDangTien(giaThue) }}đ</span>
+                <label class="form-label mb-0">Giá tối đa / ngày</label>
+                <span class="mr-mono text-primary" style="font-size: 13px;">{{ dinhDangTien(giaThue) }}đ</span>
               </div>
               <input v-model.number="giaThue" type="range" class="form-range" min="50000" max="500000" step="25000" />
-              <div class="d-flex justify-content-between small text-secondary">
+              <div class="d-flex justify-content-between mr-mono text-secondary" style="font-size: 12px;">
                 <span>50.000đ</span>
                 <span>500.000đ</span>
               </div>
@@ -51,35 +54,36 @@
 
       <section class="col-12 col-lg-9">
         <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-3">
-          <p class="text-secondary mb-0">Tìm thấy <strong class="text-dark">{{ xeDaLoc.length }}</strong> xe phù hợp</p>
+          <p class="text-secondary mb-0" style="font-size: 14px;">
+            Hiển thị <strong class="text-dark mr-mono">{{ xeDaLoc.length }}</strong> xe sẵn sàng
+          </p>
           <select v-model="sapXep" class="form-select form-select-sm" style="max-width: 200px;">
             <option value="giaTang">Giá thấp đến cao</option>
             <option value="giaGiam">Giá cao đến thấp</option>
-            <option value="tenXe">Tên xe A-Z</option>
+            <option value="tenXe">Tên xe A–Z</option>
           </select>
         </div>
 
-        <div v-if="isLoading" class="card border shadow-sm rounded-4 text-center p-5">
-          <span class="spinner-border text-primary mx-auto mb-3"></span>
-          <p class="text-secondary mb-0">Đang tải danh sách xe...</p>
+        <div v-if="isLoading" class="card text-center p-5">
+          <span class="spinner-border spinner-border-sm text-secondary mx-auto mb-2"></span>
+          <p class="text-secondary small mb-0">Đang tải danh sách xe</p>
         </div>
 
-        <div v-else-if="toastMessage" class="alert alert-danger rounded-4" role="alert">
+        <div v-else-if="toastMessage" class="alert alert-danger" role="alert">
           {{ toastMessage }}
         </div>
 
         <div v-else-if="xeDaLoc.length" class="row g-4">
-          <div v-for="(value, index) in xeDaLoc" :key="index" class="col-12 col-md-6">
-            <VehicleCard :xe="value" image-height="240px" v-on:chon-xe="chonXe" />
+          <div v-for="(value, index) in xeDaLoc" :key="value.maXe || index" class="col-12 col-md-6">
+            <VehicleCard :xe="value" image-height="224px" v-on:chon-xe="chonXe" />
           </div>
         </div>
 
-        <div v-else class="card border shadow-sm rounded-4 text-center p-5">
-          <i class="bi bi-search text-secondary fs-1"></i>
-          <h2 class="h5 fw-bold mt-3">Chưa tìm thấy xe phù hợp</h2>
-          <p class="text-secondary mb-3">Hãy thử nới rộng bộ lọc để xem thêm lựa chọn.</p>
+        <div v-else class="card text-center p-5">
+          <h2 class="h5 mb-2">Không có xe phù hợp với bộ lọc</h2>
+          <p class="text-secondary small mb-3">Nới rộng khoảng giá hoặc đặt lại điều kiện lọc để xem thêm lựa chọn</p>
           <div>
-            <button type="button" class="btn btn-primary" v-on:click="datLaiBoLoc">Xóa bộ lọc</button>
+            <button type="button" class="btn btn-outline-secondary" v-on:click="datLaiBoLoc">Đặt lại bộ lọc</button>
           </div>
         </div>
       </section>
@@ -141,10 +145,10 @@ export default {
           headers: { Accept: 'application/json' }
         })
         .then((response) => {
-          if (response.data.status == 1) {
+          if (Boolean(response.data?.status)) {
             this.listXe = response.data.data || []
           } else {
-            this.toastMessage = response.data.message || 'Không thể tải danh sách xe.'
+            this.toastMessage = response.data?.message || 'Không thể tải danh sách xe.'
           }
         })
         .catch((error) => {

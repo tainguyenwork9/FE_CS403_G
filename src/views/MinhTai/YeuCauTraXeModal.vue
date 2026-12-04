@@ -2,11 +2,9 @@
   <div ref="modalEl" class="modal fade" :id="modalId" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
       <div class="modal-content">
-        <div class="modal-header bg-primary text-white">
-          <h5 class="modal-title text-white fw-bold">
-            <i class="bi bi-arrow-return-left me-2"></i>Yêu cầu trả xe — Đơn #{{ bookingInfo?.id }}
-          </h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-header">
+          <h5 class="modal-title">Yêu cầu trả xe — Đơn #{{ bookingInfo?.id }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
 
         <form v-on:submit.prevent="guiYeuCauTraXe()">
@@ -43,10 +41,9 @@
           </div>
 
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary px-4 shadow-sm" data-bs-dismiss="modal">Đóng</button>
-            <button type="submit" class="btn btn-primary px-4 fw-semibold shadow-sm" :disabled="isSubmitting">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+            <button type="submit" class="btn btn-primary" :disabled="isSubmitting">
               <span v-if="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
-              <i v-else class="bi bi-send-check me-1"></i>
               Xác nhận trả xe
             </button>
           </div>
