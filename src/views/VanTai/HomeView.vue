@@ -1,162 +1,168 @@
 <template>
-  <div class="container py-4 py-lg-5">
-    <!-- Hero Section -->
-    <section class="card border-0 shadow-sm rounded-4 mb-5 overflow-hidden bg-light">
-      <div class="card-body p-4 p-lg-5">
-        <div class="row g-4 align-items-center">
-          <div class="col-12 col-lg-6">
-            <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2 mb-3">
-              THUÊ XE MÁY TIỆN LỢI • 24/7
-            </span>
-            <h1 class="display-5 fw-bold mb-3">
-              Di chuyển nhanh hơn cùng <span class="text-primary">MotoRent</span>
-            </h1>
-            <p class="text-secondary fs-5 mb-4">
-              Dịch vụ cho thuê xe máy hiện đại, an toàn và tối ưu chi phí cho du lịch, công việc và di chuyển hàng ngày.
+  <div class="mr-home">
+    <!-- Scene Hero: Generated editorial scene on warm #f7f4ee canvas, text on calm left space -->
+    <section class="mr-hero">
+      <div class="mr-hero-media" aria-hidden="true">
+        <img
+          :src="heroScene"
+          alt="Xe tay ga MotoRent đậu trên đường ven biển buổi sớm"
+          class="mr-hero-img"
+          fetchpriority="high"
+        />
+        <div class="mr-hero-scrim"></div>
+      </div>
+
+      <div class="container mr-hero-content mr-enter">
+        <div class="mr-hero-copy">
+          <h1 class="mr-hero-title">
+            Thuê xe máy tự lái, rõ ràng từng cây số
+          </h1>
+          <p class="mr-hero-sub">
+            Chọn chiếc xe đang sẵn sàng, thanh toán VietQR trong 5 phút và đối chiếu biên bản giao nhận 2 chiều ngay trên ứng dụng
+          </p>
+          <div class="d-flex flex-wrap align-items-center gap-3">
+            <router-link to="/tim-kiem-xe" class="btn btn-primary btn-lg mr-hero-cta">
+              Chọn xe thuê
+            </router-link>
+            <a href="#quy-trinh" class="btn btn-outline-secondary btn-lg mr-hero-cta">
+              Xem quy trình
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Fleet Collection -->
+    <section class="mr-section">
+      <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4 pb-3 mr-section-head">
+          <div>
+            <p class="mr-section-meta mb-1">
+              Đội xe sẵn sàng
+              <span v-if="!isLoading && listXe.length" class="mr-mono ms-2">· {{ listXe.length }} xe</span>
             </p>
-            <div class="d-flex flex-wrap gap-2 mb-4">
-              <router-link to="/tim-kiem-xe" class="btn btn-primary btn-lg px-4 fw-semibold shadow-sm">
-                Tìm xe ngay
-              </router-link>
-              <router-link to="/dang-ky" class="btn btn-outline-primary btn-lg px-4 fw-semibold">
-                Đăng ký
-              </router-link>
+            <h2 class="mr-section-title mb-0">Xe máy có thể nhận ngay</h2>
+          </div>
+          <router-link to="/tim-kiem-xe" class="mr-text-link">
+            Xem toàn bộ đội xe <i class="bi bi-arrow-right ms-1"></i>
+          </router-link>
+        </div>
+
+        <div v-if="isLoading" class="mr-empty-panel text-center">
+          <span class="spinner-border spinner-border-sm text-secondary mb-2" role="status"></span>
+          <p class="text-secondary small mb-0">Đang tải danh sách xe sẵn sàng</p>
+        </div>
+
+        <div v-else-if="toastMessage" class="alert alert-danger" role="alert">
+          {{ toastMessage }}
+        </div>
+
+        <div v-else-if="listXe.length" class="row g-4">
+          <div v-for="(value, index) in listXe.slice(0, 6)" :key="value.maXe || index" class="col-12 col-md-6 col-lg-4">
+            <VehicleCard :xe="value" image-height="216px" @chon-xe="goToDetail" />
+          </div>
+        </div>
+
+        <div v-else class="mr-empty-panel text-center">
+          <p class="text-secondary mb-0">Hiện chưa có xe nào ở trạng thái sẵn sàng</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-Step Rental Process -->
+    <section id="quy-trinh" class="mr-section mr-section-bordered">
+      <div class="container">
+        <div class="mb-4 pb-3 mr-section-head">
+          <p class="mr-section-meta mb-1">Quy trình thuê xe</p>
+          <h2 class="mr-section-title mb-0">Ba bước từ lúc đặt đến lúc lăn bánh</h2>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-12 col-md-4">
+            <div class="mr-step-item">
+              <span class="mr-step-num mr-mono">01</span>
+              <h3 class="mr-step-title">Xác thực giấy tờ và chọn xe</h3>
+              <p class="mr-step-desc">
+                Tải ảnh CCCD và GPLX một lần trong hồ sơ. Lọc đội xe theo loại, hãng và mức giá theo ngày 24 giờ.
+              </p>
             </div>
-            <div class="row g-3 text-center text-sm-start">
-              <div class="col-4">
-                <strong class="fs-4 d-block text-dark">1200+</strong>
-                <span class="small text-secondary">Khách hàng</span>
-              </div>
-              <div class="col-4">
-                <strong class="fs-4 d-block text-dark">4.9/5</strong>
-                <span class="small text-secondary">Đánh giá</span>
-              </div>
-              <div class="col-4">
-                <strong class="fs-4 d-block text-dark">150+</strong>
-                <span class="small text-secondary">Xe sẵn sàng</span>
-              </div>
+          </div>
+
+          <div class="col-12 col-md-4">
+            <div class="mr-step-item">
+              <span class="mr-step-num mr-mono">02</span>
+              <h3 class="mr-step-title">Giữ lịch bằng VietQR</h3>
+              <p class="mr-step-desc">
+                Hệ thống khóa lịch ngay khi tạo đơn và đối soát giao dịch chuyển khoản tự động qua SePay trong 5 phút.
+              </p>
             </div>
           </div>
 
-          <div class="col-12 col-lg-6">
-            <div class="position-relative">
-              <img
-                src="https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=1200&q=85"
-                alt="MotoRent motorcycle rental"
-                class="img-fluid rounded-4 shadow w-100"
-                style="height: 380px; object-fit: cover;"
-              />
-              <div class="position-absolute bottom-0 start-0 m-3 bg-white rounded-3 shadow px-3 py-2">
-                <span class="small text-secondary d-block">Giá từ</span>
-                <strong class="text-primary">120.000đ/ngày</strong>
-              </div>
+          <div class="col-12 col-md-4">
+            <div class="mr-step-item">
+              <span class="mr-step-num mr-mono">03</span>
+              <h3 class="mr-step-title">Biên bản giao nhận 2 chiều</h3>
+              <p class="mr-step-desc">
+                Kiểm tra số công-tơ-mét, mức xăng, phụ kiện và ảnh hiện trạng cùng nhân viên rồi xác nhận nhận xe ngay trên web.
+              </p>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Bộ sưu tập xe -->
-    <section class="mb-5">
-      <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
-        <div>
-          <span class="badge rounded-pill bg-primary-subtle text-primary mb-2">BỘ SƯU TẬP</span>
-          <h2 class="h3 fw-bold mb-0">Xe máy phổ biến nhất</h2>
-        </div>
-        <router-link to="/tim-kiem-xe" class="btn btn-outline-primary btn-sm rounded-pill px-3">
-          Xem tất cả
-        </router-link>
-      </div>
-
-      <div v-if="isLoading" class="card border shadow-sm rounded-4 p-5 text-center">
-        <span class="spinner-border text-primary mx-auto mb-3" role="status"></span>
-        <p class="text-secondary mb-0">Đang tải danh sách xe...</p>
-      </div>
-
-      <div v-else-if="toastMessage" class="alert alert-danger rounded-4" role="alert">
-        {{ toastMessage }}
-      </div>
-
-      <div v-else-if="listXe.length" class="row g-4">
-        <div v-for="(value, index) in listXe" :key="index" class="col-12 col-md-6 col-lg-4">
-          <VehicleCard :xe="value" image-height="220px" @chon-xe="goToDetail" />
-        </div>
-      </div>
-
-      <div v-else class="card border shadow-sm rounded-4 p-5 text-center text-secondary">
-        Hiện chưa có xe sẵn sàng cho thuê.
-      </div>
-    </section>
-
-    <!-- Vì sao chọn -->
-    <section id="why-us" class="mb-5">
-      <div class="text-center mb-4">
-        <span class="badge rounded-pill bg-primary-subtle text-primary mb-2">VÌ SAO CHỌN</span>
-        <h2 class="h3 fw-bold">Đặt xe thật dễ, đúng chuẩn</h2>
-      </div>
-      <div class="row g-4">
-        <div class="col-12 col-md-4">
-          <div class="card h-100 border shadow-sm rounded-4 p-4">
-            <h3 class="h5 fw-bold mb-2"><i class="bi bi-lightning-charge text-primary me-2"></i>Nhận xe nhanh</h3>
-            <p class="text-secondary mb-0">Hỗ trợ nhận xe trong 10 phút với thủ tục đơn giản.</p>
+    <!-- Service Commitments -->
+    <section id="cam-ket" class="mr-section mr-section-bordered">
+      <div class="container">
+        <div class="row g-4 align-items-start">
+          <div class="col-12 col-lg-4">
+            <p class="mr-section-meta mb-1">Cam kết vận hành</p>
+            <h2 class="mr-section-title mb-2">Minh bạch trước và sau chuyến đi</h2>
+            <p class="text-secondary small mb-0">
+              Mọi mốc thời gian, chi phí thuê và phụ phí phát sinh đều được ghi nhận thành biên bản điện tử gắn với từng mã đơn.
+            </p>
           </div>
-        </div>
-        <div class="col-12 col-md-4">
-          <div class="card h-100 border shadow-sm rounded-4 p-4">
-            <h3 class="h5 fw-bold mb-2"><i class="bi bi-shield-check text-success me-2"></i>Bảo hiểm đầy đủ</h3>
-            <p class="text-secondary mb-0">Xe được kiểm tra kỹ lưỡng và bảo hiểm theo chuẩn.</p>
-          </div>
-        </div>
-        <div class="col-12 col-md-4">
-          <div class="card h-100 border shadow-sm rounded-4 p-4">
-            <h3 class="h5 fw-bold mb-2"><i class="bi bi-headset text-info me-2"></i>Hỗ trợ 24/7</h3>
-            <p class="text-secondary mb-0">Đội ngũ hỗ trợ khách hàng mọi lúc khi cần hướng dẫn.</p>
+
+          <div class="col-12 col-lg-8">
+            <div class="mr-commit-list">
+              <div class="mr-commit-row">
+                <div class="mr-commit-label">Biên bản có ảnh đối chiếu</div>
+                <div class="mr-commit-text">
+                  Số km, mức xăng và danh mục mũ bảo hiểm, áo mưa, giấy tờ xe được lưu rõ lúc giao và đối chiếu lại khi trả.
+                </div>
+              </div>
+              <div class="mr-commit-row">
+                <div class="mr-commit-label">Chính sách hủy và phụ phí rõ ràng</div>
+                <div class="mr-commit-text">
+                  Hủy đơn trong giờ đầu hoặc trước 7 ngày hoàn 100%, trước 24 giờ hoàn 70%. Trả xe có 30 phút ân hạn trước khi tính quá giờ.
+                </div>
+              </div>
+              <div class="mr-commit-row">
+                <div class="mr-commit-label">Bảo dưỡng định kỳ theo trạng thái</div>
+                <div class="mr-commit-text">
+                  Xe có hư hỏng sau chuyến thuê tự động chuyển sang trạng thái bảo trì và tạm ngừng nhận đặt cho tới khi hoàn tất kiểm tra.
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Quy trình -->
-    <section id="process" class="mb-5">
-      <div class="text-center mb-4">
-        <span class="badge rounded-pill bg-primary-subtle text-primary mb-2">QUY TRÌNH</span>
-        <h2 class="h3 fw-bold">Chỉ 3 bước thuê xe</h2>
-      </div>
-      <div class="row g-4">
-        <div class="col-12 col-md-4">
-          <div class="card h-100 border shadow-sm rounded-4 p-4">
-            <span class="badge bg-primary rounded-3 fs-6 mb-3 align-self-start">01</span>
-            <h3 class="h5 fw-bold mb-2">Chọn xe</h3>
-            <p class="text-secondary mb-0">Lọc theo loại xe, giá thuê và thương hiệu phù hợp.</p>
+    <!-- Quiet Closing Band -->
+    <section class="mr-section">
+      <div class="container">
+        <div class="mr-closing-band">
+          <div>
+            <h2 class="mr-closing-title mb-1">Sẵn sàng cho hành trình tiếp theo</h2>
+            <p class="text-secondary mb-0" style="font-size: 14px;">
+              Kiểm tra danh sách xe đang trống lịch và đặt giữ chỗ ngay
+            </p>
           </div>
+          <router-link to="/tim-kiem-xe" class="btn btn-primary btn-lg">
+            Tìm xe ngay
+          </router-link>
         </div>
-        <div class="col-12 col-md-4">
-          <div class="card h-100 border shadow-sm rounded-4 p-4">
-            <span class="badge bg-primary rounded-3 fs-6 mb-3 align-self-start">02</span>
-            <h3 class="h5 fw-bold mb-2">Đặt lịch</h3>
-            <p class="text-secondary mb-0">Điền thông tin và xác nhận thuê nhanh chóng qua VietQR.</p>
-          </div>
-        </div>
-        <div class="col-12 col-md-4">
-          <div class="card h-100 border shadow-sm rounded-4 p-4">
-            <span class="badge bg-primary rounded-3 fs-6 mb-3 align-self-start">03</span>
-            <h3 class="h5 fw-bold mb-2">Nhận xe</h3>
-            <p class="text-secondary mb-0">Nhận xe ngay tại quầy, xuất trình giấy tờ và bắt đầu hành trình.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CTA -->
-    <section class="card border-0 bg-primary text-white rounded-4 shadow-sm p-4 p-md-5">
-      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-        <div>
-          <span class="badge bg-white text-primary mb-2">SẴN SÀNG ĐI NÀO?</span>
-          <h2 class="h3 fw-bold mb-0 text-white">Thuê xe máy ngay hôm nay</h2>
-        </div>
-        <router-link to="/tim-kiem-xe" class="btn btn-light text-primary fw-semibold px-4 py-2">
-          Khám phá xe
-        </router-link>
       </div>
     </section>
   </div>
@@ -165,6 +171,7 @@
 <script>
 import axios from 'axios'
 import VehicleCard from '@/components/VehicleCard.vue'
+import heroScene from '@/assets/hero-motorent.jpg'
 
 export default {
   components: {
@@ -172,6 +179,7 @@ export default {
   },
   data() {
     return {
+      heroScene,
       listXe: [],
       isLoading: false,
       toastMessage: ''
@@ -190,10 +198,10 @@ export default {
           headers: { Accept: 'application/json' }
         })
         .then((response) => {
-          if (response.data.status == 1) {
+          if (Boolean(response.data?.status)) {
             this.listXe = response.data.data || []
           } else {
-            this.toastMessage = response.data.message || 'Không thể tải danh sách xe.'
+            this.toastMessage = response.data?.message || 'Không thể tải danh sách xe.'
           }
         })
         .catch((error) => {
@@ -211,4 +219,216 @@ export default {
 }
 </script>
 
-<style></style>
+<style scoped>
+.mr-home {
+  background-color: var(--bg-app);
+}
+
+.mr-hero {
+  position: relative;
+  background-color: var(--bg-warm);
+  min-height: 540px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.mr-hero-media {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.mr-hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  display: block;
+}
+
+.mr-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(247, 244, 238, 0.96) 0%, rgba(247, 244, 238, 0.86) 38%, rgba(247, 244, 238, 0.12) 68%, rgba(247, 244, 238, 0) 100%),
+    linear-gradient(180deg, rgba(247, 244, 238, 0) 76%, var(--bg-app) 100%);
+}
+
+.mr-hero-content {
+  position: relative;
+  z-index: 2;
+  padding-top: 80px;
+  padding-bottom: 88px;
+}
+
+.mr-hero-copy {
+  max-width: 560px;
+}
+
+.mr-hero-title {
+  font-size: 52px;
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  margin: 0 0 20px;
+}
+
+.mr-hero-sub {
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  max-width: 32rem;
+  margin: 0 0 32px;
+}
+
+.mr-hero-cta {
+  height: 46px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 20px;
+}
+
+.mr-section {
+  padding: 64px 0;
+}
+
+.mr-section-bordered {
+  border-top: 1px solid var(--hairline);
+}
+
+.mr-section-head {
+  border-bottom: 1px solid var(--hairline);
+}
+
+.mr-section-meta {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.mr-section-title {
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.mr-text-link {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--accent-ink);
+  transition: color var(--dur-fast) var(--ease);
+}
+
+.mr-text-link:hover {
+  color: var(--text-primary);
+}
+
+.mr-empty-panel {
+  background-color: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  padding: 48px 24px;
+}
+
+.mr-step-item {
+  border-top: 1px solid var(--hairline-strong);
+  padding-top: 20px;
+}
+
+.mr-step-num {
+  display: inline-block;
+  font-size: 12px;
+  color: var(--accent-ink);
+  margin-bottom: 12px;
+}
+
+.mr-step-title {
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.mr-step-desc {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.mr-commit-list {
+  border-top: 1px solid var(--hairline);
+}
+
+.mr-commit-row {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 16px 24px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.mr-commit-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.mr-commit-text {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.mr-closing-band {
+  background-color: var(--surface-raised);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  padding: 36px 40px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.mr-closing-title {
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+}
+
+@media (max-width: 991.98px) {
+  .mr-hero {
+    min-height: 460px;
+  }
+
+  .mr-hero-scrim {
+    background:
+      linear-gradient(180deg, rgba(247, 244, 238, 0.92) 0%, rgba(247, 244, 238, 0.82) 55%, rgba(247, 244, 238, 0.25) 100%);
+  }
+
+  .mr-hero-title {
+    font-size: 36px;
+  }
+
+  .mr-hero-sub {
+    font-size: 16px;
+  }
+
+  .mr-commit-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .mr-closing-band {
+    padding: 24px;
+  }
+}
+</style>

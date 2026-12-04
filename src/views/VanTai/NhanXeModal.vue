@@ -4,14 +4,11 @@
       <div class="modal-content">
         <div class="modal-header">
           <div>
-            <h5 class="modal-title fw-bold">
-              <i class="bi bi-clipboard2-check text-primary me-2"></i>
-              {{ tieuDeModal }}
-            </h5>
+            <h5 class="modal-title">{{ tieuDeModal }}</h5>
             <span v-if="bookingInfo" class="small text-secondary">
-              Đơn #{{ bookingInfo.id }} ({{ bookingInfo.transfer_code }}) ·
+              <span class="mr-mono">#{{ bookingInfo.id }} ({{ bookingInfo.transfer_code }})</span> ·
               {{ bookingInfo.vehicle?.tenXe || 'Xe thuê' }}
-              <span v-if="bookingInfo.vehicle?.bienSo">({{ bookingInfo.vehicle.bienSo }})</span>
+              <span v-if="bookingInfo.vehicle?.bienSo" class="mr-mono"> · {{ bookingInfo.vehicle.bienSo }}</span>
             </span>
           </div>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -32,28 +29,22 @@
             </div>
 
             <!-- Trạng thái xác nhận 2 chiều -->
-            <div v-if="handover?.giao_xe" class="bg-light border rounded-3 p-3 mb-4 small">
+            <div v-if="handover?.giao_xe" class="bg-light rounded-3 p-3 mb-4 small" style="border: 1px solid var(--hairline);">
               <div class="row g-2 align-items-center">
                 <div class="col-12 col-sm-6">
                   <span class="text-secondary me-2">Nhân viên giao xe:</span>
-                  <span
-                    class="badge rounded-pill"
-                    :class="handover.giao_xe.nv_xac_nhan_giao ? 'bg-success-subtle text-success-emphasis' : 'bg-secondary-subtle text-secondary-emphasis'"
-                  >
+                  <span class="mr-status" :class="handover.giao_xe.nv_xac_nhan_giao ? 'mr-status--ok' : 'mr-status--muted'">
                     {{ handover.giao_xe.nv_xac_nhan_giao ? 'Đã lập biên bản' : 'Chưa xác nhận' }}
                   </span>
                 </div>
                 <div class="col-12 col-sm-6">
                   <span class="text-secondary me-2">Khách hàng nhận xe:</span>
-                  <span
-                    class="badge rounded-pill"
-                    :class="handover.giao_xe.kh_xac_nhan_nhan ? 'bg-success-subtle text-success-emphasis' : 'bg-warning-subtle text-warning-emphasis'"
-                  >
-                    {{ handover.giao_xe.kh_xac_nhan_nhan ? 'Đã xác nhận nhận xe' : 'Đang chờ xác nhận' }}
+                  <span class="mr-status" :class="handover.giao_xe.kh_xac_nhan_nhan ? 'mr-status--ok' : 'mr-status--warn'">
+                    {{ handover.giao_xe.kh_xac_nhan_nhan ? 'Đã xác nhận' : 'Chờ xác nhận' }}
                   </span>
                 </div>
                 <div v-if="handover.giao_xe.thoi_gian_nhan_thuc_te" class="col-12 text-secondary">
-                  Thời gian hoàn tất bàn giao: <strong>{{ dinhDangNgayGio(handover.giao_xe.thoi_gian_nhan_thuc_te) }}</strong>
+                  Thời gian bàn giao: <strong class="mr-mono text-dark">{{ dinhDangNgayGio(handover.giao_xe.thoi_gian_nhan_thuc_te) }}</strong>
                 </div>
               </div>
             </div>
@@ -115,7 +106,7 @@
                     <span
                       v-for="item in phuKienTuNhap"
                       :key="item"
-                      class="badge bg-primary-subtle text-primary-emphasis rounded-pill px-2 py-1"
+                      class="mr-plate"
                     >
                       {{ item }}
                       <button
@@ -152,18 +143,18 @@
                 </div>
 
                 <div class="col-12">
-                  <div class="form-check form-switch border border-primary-subtle bg-primary-subtle rounded-3 p-3 ps-5">
+                  <div class="form-check form-switch bg-light rounded-3 p-3 ps-5" style="border: 1px solid var(--hairline-strong);">
                     <input
                       :id="`taiQuay-${modalId}`"
                       v-model="form_giao.xac_nhan_tai_quay"
                       class="form-check-input"
                       type="checkbox"
                     />
-                    <label class="form-check-label fw-semibold small" :for="`taiQuay-${modalId}`">
-                      Khách hàng đã ký nhận trực tiếp tại quầy (chốt thẳng trạng thái Đang thuê — IN_PROGRESS)
+                    <label class="form-check-label fw-medium small" :for="`taiQuay-${modalId}`">
+                      Khách hàng đã ký nhận trực tiếp tại quầy (chốt thẳng trạng thái đang thuê)
                     </label>
                     <div class="small text-secondary mt-1">
-                      Bỏ chọn nếu muốn gửi biên bản lên ứng dụng để khách hàng tự bấm xác nhận nhận xe 2 chiều.
+                      Bỏ chọn nếu muốn gửi biên bản để khách hàng tự xác nhận nhận xe 2 chiều trên ứng dụng.
                     </div>
                   </div>
                 </div>
@@ -372,8 +363,8 @@ export default {
       )
     },
     tieuDeModal() {
-      if (this.laFormNhanVien) return 'Lập biên bản bàn giao xe (PB14)'
-      if (this.coTheKhachXacNhanNhan) return 'Biên bản bàn giao & Xác nhận nhận xe'
+      if (this.laFormNhanVien) return 'Lập biên bản bàn giao xe'
+      if (this.coTheKhachXacNhanNhan) return 'Biên bản bàn giao và xác nhận nhận xe'
       return 'Chi tiết biên bản giao nhận xe'
     },
     phuKienTuNhap() {

@@ -1,13 +1,13 @@
 <template>
-  <div class="container py-5 text-center">
-    <div class="card border-0 shadow-sm rounded-4 p-5 mx-auto" style="max-width: 540px;">
-      <h1 class="display-1 fw-bold text-primary mb-2">404</h1>
-      <h2 class="h4 fw-bold mb-3">Trang không tồn tại</h2>
-      <p class="text-secondary mb-4">
-        Trang bạn đang tìm kiếm không tồn tại hoặc đã được di chuyển.
+  <div class="container py-5 mr-enter">
+    <div class="card p-5 mx-auto text-center" style="max-width: 480px;">
+      <p class="mr-mono text-secondary mb-2" style="font-size: 13px;">404</p>
+      <h1 class="h3 mb-2">Không tìm thấy trang</h1>
+      <p class="text-secondary small mb-4">
+        Đường dẫn bạn yêu cầu không tồn tại hoặc đã được chuyển vị trí.
       </p>
       <div>
-        <router-link to="/" class="btn btn-primary px-4 fw-semibold shadow-sm">
+        <router-link to="/" class="btn btn-primary">
           Về trang chủ
         </router-link>
       </div>

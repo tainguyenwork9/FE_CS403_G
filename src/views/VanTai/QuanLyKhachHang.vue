@@ -1,44 +1,42 @@
 <template>
-  <div class="container py-4 py-lg-5">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+  <div class="container py-4 py-lg-5 mr-enter">
+    <div class="mr-page-header">
       <div>
-        <p class="text-primary fw-semibold mb-1">QUẢN TRỊ HỆ THỐNG</p>
-        <h1 class="h2 fw-bold mb-1">Quản lý khách hàng</h1>
-        <p class="text-secondary mb-0">
-          Tra cứu tài khoản khách hàng, xem hồ sơ xác thực và lịch sử thuê xe, cập nhật thông tin hoặc khóa/mở khóa tài khoản.
-        </p>
+        <p class="mr-page-context">Quản trị người dùng</p>
+        <h1 class="mr-page-title">Quản lý khách hàng</h1>
+        <p class="mr-page-subtitle">Tra cứu tài khoản, lịch sử thuê xe, cập nhật thông tin và khóa mở tài khoản</p>
       </div>
-      <button type="button" class="btn btn-outline-primary shadow-sm" :disabled="isLoading" v-on:click="getCustomers()">
+      <button type="button" class="btn btn-outline-secondary" :disabled="isLoading" v-on:click="getCustomers()">
         <span v-if="isLoading" class="spinner-border spinner-border-sm me-2"></span>
-        <i v-else class="bi bi-arrow-clockwise me-2"></i>
+        <i v-else class="bi bi-arrow-clockwise me-1"></i>
         Làm mới
       </button>
     </div>
 
-    <!-- 4 Thẻ thống kê nhanh -->
+    <!-- 4 thẻ số liệu -->
     <div class="row g-3 mb-4">
       <div class="col-6 col-lg-3">
-        <div class="card border shadow-sm rounded-4 p-3 h-100">
-          <span class="small text-secondary d-block mb-1">Tổng khách hàng</span>
-          <strong class="fs-2 fw-bold text-dark">{{ summary.total }}</strong>
+        <div class="mr-stat-card">
+          <span class="mr-stat-label">Tổng khách hàng</span>
+          <strong class="mr-stat-value">{{ summary.total }}</strong>
         </div>
       </div>
       <div class="col-6 col-lg-3">
-        <div class="card border shadow-sm rounded-4 p-3 h-100">
-          <span class="small text-secondary d-block mb-1">Đang hoạt động</span>
-          <strong class="fs-2 fw-bold text-success">{{ summary.active }}</strong>
+        <div class="mr-stat-card">
+          <span class="mr-stat-label">Đang hoạt động</span>
+          <strong class="mr-stat-value">{{ summary.active }}</strong>
         </div>
       </div>
       <div class="col-6 col-lg-3">
-        <div class="card border shadow-sm rounded-4 p-3 h-100">
-          <span class="small text-secondary d-block mb-1">Đang bị khóa</span>
-          <strong class="fs-2 fw-bold text-danger">{{ summary.locked }}</strong>
+        <div class="mr-stat-card">
+          <span class="mr-stat-label">Đang bị khóa</span>
+          <strong class="mr-stat-value">{{ summary.locked }}</strong>
         </div>
       </div>
       <div class="col-6 col-lg-3">
-        <div class="card border shadow-sm rounded-4 p-3 h-100">
-          <span class="small text-secondary d-block mb-1">Đã xác thực KYC</span>
-          <strong class="fs-2 fw-bold text-primary">{{ summary.verified }}</strong>
+        <div class="mr-stat-card">
+          <span class="mr-stat-label">Đã duyệt KYC</span>
+          <strong class="mr-stat-value">{{ summary.verified }}</strong>
         </div>
       </div>
     </div>
@@ -46,7 +44,7 @@
     <!-- Thông báo -->
     <div
       v-if="toastMessage"
-      class="alert rounded-4 mb-4 d-flex justify-content-between align-items-center shadow-sm"
+      class="alert mb-4 d-flex justify-content-between align-items-center"
       :class="toastAlertClass"
       role="status"
     >
@@ -54,20 +52,15 @@
       <button type="button" class="btn-close" v-on:click="toastMessage = ''"></button>
     </div>
 
-    <!-- Card Bảng khách hàng -->
-    <div class="card border-top border-0 border-4 border-primary shadow-sm rounded-4">
-      <div class="card-header bg-white py-3">
+    <!-- Bảng khách hàng -->
+    <div class="card">
+      <div class="card-header">
         <form class="row g-2 align-items-center" v-on:submit.prevent="timKiem()">
           <div class="col-12 col-lg-5">
             <div class="input-group">
-              <span class="input-group-text bg-light"><i class="bi bi-search text-secondary"></i></span>
-              <input
-                v-model="tuKhoa"
-                type="search"
-                class="form-control"
-                placeholder="Tìm mã TK, tên đăng nhập, họ tên, SĐT, email..."
-              />
-              <button type="submit" class="btn btn-primary" :disabled="isLoading">Tìm</button>
+              <span class="input-group-text"><i class="bi bi-search"></i></span>
+              <input v-model="tuKhoa" type="search" class="form-control" placeholder="Tìm tài khoản, họ tên, SĐT, email" />
+              <button type="submit" class="btn btn-ink" :disabled="isLoading">Tìm</button>
             </div>
           </div>
           <div class="col-6 col-lg-3">
@@ -80,92 +73,86 @@
           <div class="col-6 col-lg-4">
             <select v-model="boLocKyc" class="form-select" v-on:change="timKiem()">
               <option value="all">Tất cả trạng thái KYC</option>
-              <option value="da_duyet">Đã duyệt KYC</option>
-              <option value="cho_duyet">Chờ duyệt KYC</option>
-              <option value="tu_choi">Từ chối KYC</option>
-              <option value="chua_gui">Chưa gửi hồ sơ</option>
+              <option value="da_duyet">Đã duyệt</option>
+              <option value="cho_duyet">Chờ duyệt</option>
+              <option value="tu_choi">Từ chối</option>
+              <option value="chua_gui">Chưa gửi</option>
             </select>
           </div>
         </form>
       </div>
 
-      <div class="card-body">
+      <div class="card-body p-0">
         <div v-if="isLoading" class="text-center py-5">
-          <span class="spinner-border text-primary mb-2"></span>
-          <p class="text-secondary mb-0">Đang tải danh sách khách hàng...</p>
+          <span class="spinner-border spinner-border-sm text-secondary mb-2"></span>
+          <p class="text-secondary small mb-0">Đang tải danh sách khách hàng</p>
         </div>
 
         <div v-else-if="listCustomer.length" class="table-responsive">
-          <table class="table table-bordered table-striped table-hover align-middle mb-0">
-            <thead class="text-center text-nowrap table-light">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
               <tr>
                 <th>Tài khoản</th>
-                <th>Thông tin liên hệ</th>
-                <th>Hồ sơ KYC</th>
-                <th>Lịch sử thuê &amp; Chi tiêu</th>
+                <th>Liên hệ</th>
+                <th>KYC</th>
+                <th class="text-end">Đơn và chi tiêu</th>
                 <th>Trạng thái</th>
-                <th>Thao tác</th>
+                <th class="text-end">Thao tác</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="item in listCustomer" :key="item.maTaiKhoan">
                 <td class="small">
-                  <div class="fw-bold text-primary">#{{ item.maTaiKhoan }} · {{ item.tenDangNhap }}</div>
-                  <div class="text-secondary">Tạo: {{ dinhDangNgay(item.created_at) }}</div>
+                  <div class="fw-medium mr-mono text-dark">#{{ item.maTaiKhoan }} · {{ item.tenDangNhap }}</div>
+                  <div class="mr-mono text-secondary">{{ dinhDangNgay(item.created_at) }}</div>
                 </td>
                 <td class="small">
-                  <div class="fw-semibold text-dark">{{ item.hoTen || 'Chưa cập nhật' }}</div>
+                  <div class="fw-medium text-dark">{{ item.hoTen || 'Chưa cập nhật' }}</div>
                   <div class="text-secondary">
-                    <span v-if="item.soDienThoai">{{ item.soDienThoai }}</span>
+                    <span v-if="item.soDienThoai" class="mr-mono">{{ item.soDienThoai }}</span>
                     <span v-if="item.email"> · {{ item.email }}</span>
                   </div>
                 </td>
-                <td class="text-center text-nowrap">
-                  <span class="badge rounded-pill px-3 py-2" :class="layBadgeKyc(item.kyc_status)">
+                <td class="text-nowrap">
+                  <span class="mr-status" :class="layKycStatusClass(item.kyc_status)">
                     {{ dinhDangKyc(item.kyc_status) }}
                   </span>
                 </td>
-                <td class="small text-end text-nowrap">
-                  <div>
-                    <strong>{{ item.stats?.tong_don || 0 }}</strong> đơn
-                    ({{ item.stats?.don_hoan_thanh || 0 }} hoàn thành)
-                  </div>
-                  <div class="text-primary fw-bold">{{ dinhDangTien(item.stats?.tong_chi_tieu) }}đ</div>
+                <td class="small text-end mr-mono text-nowrap">
+                  <div>{{ item.stats?.tong_don || 0 }} đơn ({{ item.stats?.don_hoan_thanh || 0 }} xong)</div>
+                  <strong class="text-dark">{{ dinhDangTien(item.stats?.tong_chi_tieu) }}đ</strong>
                 </td>
-                <td class="text-center text-nowrap">
-                  <span
-                    class="badge rounded-pill px-3 py-2"
-                    :class="item.trangThai ? 'bg-success-subtle text-success-emphasis' : 'bg-danger-subtle text-danger-emphasis'"
-                  >
+                <td class="text-nowrap">
+                  <span class="mr-status" :class="item.trangThai ? 'mr-status--ok' : 'mr-status--err'">
                     {{ item.trangThai ? 'Hoạt động' : 'Bị khóa' }}
                   </span>
                 </td>
-                <td class="text-center text-nowrap">
+                <td class="text-end text-nowrap">
                   <button
                     type="button"
-                    class="btn btn-outline-primary btn-sm me-1 shadow-sm"
-                    title="Xem chi tiết & lịch sử thuê"
+                    class="btn btn-outline-secondary btn-sm me-1"
+                    title="Xem chi tiết và lịch sử thuê"
                     v-on:click="moModalChiTiet(item)"
                   >
-                    <i class="bi bi-eye"></i>
+                    Chi tiết
                   </button>
                   <button
                     type="button"
-                    class="btn btn-warning btn-sm me-1 shadow-sm"
+                    class="btn btn-outline-secondary btn-sm me-1"
                     title="Chỉnh sửa thông tin"
                     v-on:click="moModalSua(item)"
                   >
-                    <i class="bi bi-pencil-square"></i>
+                    <i class="bi bi-pencil"></i>
                   </button>
                   <button
                     type="button"
-                    class="btn btn-sm shadow-sm"
-                    :class="item.trangThai ? 'btn-outline-danger' : 'btn-outline-success'"
+                    class="btn btn-sm"
+                    :class="item.trangThai ? 'btn-outline-danger' : 'btn-outline-secondary'"
                     :title="item.trangThai ? 'Khóa tài khoản' : 'Mở khóa tài khoản'"
                     :disabled="isSubmitting"
                     v-on:click="changeStatus(item)"
                   >
-                    <i :class="item.trangThai ? 'bi bi-lock-fill' : 'bi bi-unlock-fill'"></i>
+                    <i :class="item.trangThai ? 'bi bi-lock' : 'bi bi-unlock'"></i>
                   </button>
                 </td>
               </tr>
@@ -173,15 +160,14 @@
           </table>
         </div>
 
-        <div v-else class="text-center py-5 text-secondary">
-          <i class="bi bi-people fs-1 d-block mb-2"></i>
+        <div v-else class="text-center py-5 text-secondary small">
           Không tìm thấy khách hàng nào phù hợp.
         </div>
       </div>
 
-      <div v-if="pagination.last_page > 1" class="card-footer bg-light d-flex justify-content-between align-items-center">
-        <span class="small text-secondary">
-          Trang <strong>{{ pagination.current_page }}</strong> / {{ pagination.last_page }} (Tổng {{ pagination.total }} khách hàng)
+      <div v-if="pagination.last_page > 1" class="card-footer d-flex justify-content-between align-items-center">
+        <span class="small text-secondary mr-mono">
+          Trang {{ pagination.current_page }} / {{ pagination.last_page }} · {{ pagination.total }} khách hàng
         </span>
         <div class="d-flex gap-2">
           <button
@@ -204,15 +190,14 @@
       </div>
     </div>
 
-    <!-- Modal Chi Tiết Khách Hàng & Lịch Sử Thuê -->
+    <!-- Modal Chi Tiết Khách Hàng -->
     <div ref="detailModalEl" class="modal fade" id="detailCustomerModal" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title fw-bold">
-              <i class="bi bi-person-vcard text-primary me-2"></i>
+            <h5 class="modal-title">
               Chi tiết khách hàng
-              <span v-if="detailCustomer?.taiKhoan">
+              <span v-if="detailCustomer?.taiKhoan" class="mr-mono text-secondary ms-1">
                 #{{ detailCustomer.taiKhoan.maTaiKhoan }} ({{ detailCustomer.taiKhoan.tenDangNhap }})
               </span>
             </h5>
@@ -220,139 +205,129 @@
           </div>
           <div class="modal-body">
             <div v-if="isLoadingDetail" class="text-center py-5">
-              <span class="spinner-border text-primary mb-2"></span>
-              <p class="small text-secondary mb-0">Đang tải hồ sơ khách hàng...</p>
+              <span class="spinner-border spinner-border-sm text-secondary mb-2"></span>
+              <p class="small text-secondary mb-0">Đang tải hồ sơ khách hàng</p>
             </div>
 
             <template v-else-if="detailCustomer">
               <div class="row g-3 mb-4 small">
                 <div class="col-12 col-md-6">
-                  <div class="card bg-light border rounded-3 p-3 h-100">
-                    <h6 class="fw-bold text-primary mb-2">Thông tin cá nhân</h6>
+                  <div class="bg-light rounded-3 p-3 h-100" style="border: 1px solid var(--hairline);">
+                    <h6 class="mb-2">Thông tin cá nhân</h6>
                     <div>Họ tên: <strong>{{ detailCustomer.khachHang?.hoTen || 'Chưa cập nhật' }}</strong></div>
-                    <div>Ngày sinh: <strong>{{ dinhDangNgay(detailCustomer.khachHang?.ngaySinh) }}</strong></div>
-                    <div>SĐT: <strong>{{ detailCustomer.khachHang?.soDienThoai || '—' }}</strong></div>
+                    <div>Ngày sinh: <strong class="mr-mono">{{ dinhDangNgay(detailCustomer.khachHang?.ngaySinh) }}</strong></div>
+                    <div>SĐT: <strong class="mr-mono">{{ detailCustomer.khachHang?.soDienThoai || '—' }}</strong></div>
                     <div>Email: <strong>{{ detailCustomer.khachHang?.email || '—' }}</strong></div>
                     <div>Địa chỉ: <strong>{{ detailCustomer.khachHang?.diaChi || '—' }}</strong></div>
                   </div>
                 </div>
                 <div class="col-12 col-md-6">
-                  <div class="card bg-light border rounded-3 p-3 h-100">
-                    <h6 class="fw-bold text-primary mb-2">Tổng quan thuê xe &amp; KYC</h6>
+                  <div class="bg-light rounded-3 p-3 h-100" style="border: 1px solid var(--hairline);">
+                    <h6 class="mb-2">Tài khoản, KYC và chi tiêu</h6>
                     <div class="mb-1">
-                      Trạng thái TK:
-                      <span
-                        class="badge rounded-pill ms-1"
-                        :class="detailCustomer.taiKhoan?.trangThai ? 'bg-success-subtle text-success-emphasis' : 'bg-danger-subtle text-danger-emphasis'"
-                      >
+                      Tài khoản:
+                      <span class="mr-status ms-1" :class="detailCustomer.taiKhoan?.trangThai ? 'mr-status--ok' : 'mr-status--err'">
                         {{ detailCustomer.taiKhoan?.trangThai ? 'Đang hoạt động' : 'Đang bị khóa' }}
                       </span>
                     </div>
                     <div class="mb-1">
                       Hồ sơ KYC:
-                      <span class="badge rounded-pill ms-1" :class="layBadgeKyc(detailCustomer.hoSoXacThuc?.trangThai || 'chua_gui')">
+                      <span class="mr-status ms-1" :class="layKycStatusClass(detailCustomer.hoSoXacThuc?.trangThai || 'chua_gui')">
                         {{ dinhDangKyc(detailCustomer.hoSoXacThuc?.trangThai || 'chua_gui') }}
                       </span>
                     </div>
-                    <div v-if="detailCustomer.hoSoXacThuc">
-                      CCCD: <strong>{{ detailCustomer.hoSoXacThuc.soCCCD || '—' }}</strong> ·
-                      GPLX: <strong>{{ detailCustomer.hoSoXacThuc.soGPLX || '—' }}</strong>
+                    <div v-if="detailCustomer.hoSoXacThuc" class="mr-mono">
+                      CCCD: {{ detailCustomer.hoSoXacThuc.soCCCD || '—' }} · GPLX: {{ detailCustomer.hoSoXacThuc.soGPLX || '—' }}
                     </div>
-                    <div class="border-top pt-2 mt-2">
-                      Tổng đơn: <strong>{{ detailCustomer.stats?.tong_don || 0 }}</strong> ·
-                      Hoàn thành: <strong class="text-success">{{ detailCustomer.stats?.don_hoan_thanh || 0 }}</strong> ·
-                      Đang thuê: <strong class="text-info">{{ detailCustomer.stats?.don_dang_thue || 0 }}</strong>
+                    <div class="pt-2 mt-2 mr-mono" style="border-top: 1px solid var(--hairline);">
+                      {{ detailCustomer.stats?.tong_don || 0 }} đơn · {{ detailCustomer.stats?.don_hoan_thanh || 0 }} hoàn thành ·
+                      {{ detailCustomer.stats?.don_dang_thue || 0 }} đang thuê
                     </div>
                     <div>
-                      Tổng chi tiêu: <strong class="text-primary fs-6">{{ dinhDangTien(detailCustomer.stats?.tong_chi_tieu) }}đ</strong>
+                      Tổng chi tiêu: <strong class="mr-mono text-dark">{{ dinhDangTien(detailCustomer.stats?.tong_chi_tieu) }}đ</strong>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <h6 class="fw-bold mb-2">Lịch sử đơn thuê xe ({{ detailCustomer.bookings?.length || 0 }})</h6>
+              <h6 class="mb-2">Lịch sử đơn thuê ({{ detailCustomer.bookings?.length || 0 }})</h6>
               <div v-if="detailCustomer.bookings?.length" class="table-responsive">
-                <table class="table table-bordered table-striped table-sm align-middle small mb-0">
-                  <thead class="table-light text-center">
+                <table class="table table-hover table-sm align-middle small mb-0">
+                  <thead>
                     <tr>
                       <th>Mã đơn</th>
                       <th>Xe thuê</th>
                       <th>Thời gian</th>
-                      <th>Tổng tiền</th>
+                      <th class="text-end">Tổng tiền</th>
                       <th>Trạng thái</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr v-for="b in detailCustomer.bookings" :key="b.id">
-                      <td class="text-center fw-bold">#{{ b.id }} ({{ b.transfer_code }})</td>
+                      <td class="mr-mono fw-medium">#{{ b.id }} ({{ b.transfer_code }})</td>
                       <td>
                         <strong>{{ b.vehicle?.tenXe || 'Xe thuê' }}</strong>
-                        <span v-if="b.vehicle?.bienSo" class="text-secondary"> · {{ b.vehicle.bienSo }}</span>
+                        <span v-if="b.vehicle?.bienSo" class="mr-mono text-secondary"> · {{ b.vehicle.bienSo }}</span>
                       </td>
-                      <td class="text-nowrap">
+                      <td class="mr-mono text-nowrap">
                         {{ dinhDangNgayGio(b.start_date) }} → {{ dinhDangNgayGio(b.end_date) }}
                       </td>
-                      <td class="text-end fw-bold text-primary">{{ dinhDangTien(b.total_amount) }}đ</td>
-                      <td class="text-center">
-                        <span class="badge bg-light text-dark border">{{ b.status }}</span>
-                      </td>
+                      <td class="text-end mr-mono fw-medium">{{ dinhDangTien(b.total_amount) }}đ</td>
+                      <td class="mr-mono text-secondary">{{ b.status }}</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
-              <div v-else class="alert alert-light border text-center small mb-0">
+              <div v-else class="bg-light rounded-3 text-center py-3 small text-secondary" style="border: 1px solid var(--hairline);">
                 Khách hàng này chưa có đơn đặt xe nào.
               </div>
             </template>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary px-4 shadow-sm" data-bs-dismiss="modal">Đóng</button>
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Modal Cập Nhật Thông Tin Khách Hàng -->
+    <!-- Modal Sửa Thông Tin Khách Hàng -->
     <div ref="editModalEl" class="modal fade" id="editCustomerModal" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title fw-bold">
-              <i class="bi bi-pencil-square text-warning me-2"></i>
-              Sửa thông tin khách hàng #{{ edit_customer.maTaiKhoan }}
-            </h5>
+            <h5 class="modal-title">Sửa khách hàng #{{ edit_customer.maTaiKhoan }}</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <form v-on:submit.prevent="editCustomer()">
             <div class="modal-body">
-              <div v-if="modalError" class="alert alert-danger small rounded-3">{{ modalError }}</div>
+              <div v-if="modalError" class="alert alert-danger small">{{ modalError }}</div>
 
               <div class="mb-3">
-                <label class="form-label fw-bold small">Họ và tên <span class="text-danger">*</span></label>
+                <label class="form-label">Họ và tên <span class="text-danger">*</span></label>
                 <input v-model="edit_customer.hoTen" type="text" class="form-control" required />
               </div>
               <div class="row g-3 mb-3">
                 <div class="col-6">
-                  <label class="form-label fw-bold small">Ngày sinh</label>
+                  <label class="form-label">Ngày sinh</label>
                   <input v-model="edit_customer.ngaySinh" type="date" class="form-control" />
                 </div>
                 <div class="col-6">
-                  <label class="form-label fw-bold small">Số điện thoại</label>
-                  <input v-model="edit_customer.soDienThoai" type="text" class="form-control" />
+                  <label class="form-label">Số điện thoại</label>
+                  <input v-model="edit_customer.soDienThoai" type="text" class="form-control mr-mono" />
                 </div>
               </div>
               <div class="mb-3">
-                <label class="form-label fw-bold small">Email</label>
+                <label class="form-label">Email</label>
                 <input v-model="edit_customer.email" type="email" class="form-control" />
               </div>
               <div class="mb-2">
-                <label class="form-label fw-bold small">Địa chỉ</label>
+                <label class="form-label">Địa chỉ</label>
                 <textarea v-model="edit_customer.diaChi" rows="2" class="form-control"></textarea>
               </div>
             </div>
             <div class="modal-footer">
-              <button type="button" class="btn btn-secondary px-4 shadow-sm" data-bs-dismiss="modal">Hủy</button>
-              <button type="submit" class="btn btn-primary px-4 fw-semibold shadow-sm" :disabled="isSubmitting">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+              <button type="submit" class="btn btn-primary" :disabled="isSubmitting">
                 <span v-if="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
                 Lưu thay đổi
               </button>
@@ -588,11 +563,11 @@ export default {
       }
       return map[status] || status
     },
-    layBadgeKyc(status) {
-      if (['da_duyet', 'approved'].includes(status)) return 'bg-success-subtle text-success-emphasis'
-      if (status === 'cho_duyet') return 'bg-warning-subtle text-warning-emphasis'
-      if (status === 'tu_choi') return 'bg-danger-subtle text-danger-emphasis'
-      return 'bg-secondary-subtle text-secondary-emphasis'
+    layKycStatusClass(status) {
+      if (['da_duyet', 'approved'].includes(status)) return 'mr-status--ok'
+      if (status === 'cho_duyet') return 'mr-status--warn'
+      if (status === 'tu_choi') return 'mr-status--err'
+      return 'mr-status--muted'
     },
     dinhDangTien(gia) {
       return new Intl.NumberFormat('vi-VN').format(gia || 0)
